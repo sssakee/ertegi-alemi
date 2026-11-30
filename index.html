@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ертегілер әлемі</title>
+<meta name="description" content="Қазақ ертегілері мультфильм, дауыс, кейіпкерлер әлемі, сұрақ-жауап ойыны және өз ертегіңді құрастыру арқылы. Жасанды интеллект көмегімен жасалған оқу алаңы.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/painted.css">
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+<a class="skip" href="#main">Негізгі мазмұнға өту</a>
+<div class="bg-layer" id="bg" data-stage="page" aria-hidden="true"></div>
+
+<header class="site-head" id="head">
+  <a class="brand" href="#/" aria-label="Ертегілер әлемі — басты бет">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M6.6 6.6l10.8 10.8M17.4 6.6 6.6 17.4M9.2 4.6l7.9 7.9M14.8 4.6 4.6 14.8M19.4 9.2l-7.9 7.9M4.6 9.2l7.9 7.9" opacity=".7"/></svg></span>
+    <span class="brand-word">Ертегілер әлемі<small>Көр · Таны · Үйрен · Жаса</small></span>
+  </a>
+  <nav class="nav" aria-label="Негізгі мәзір">
+    <a href="#/ertegiler">Ертегілер</a>
+    <a href="#/keyipkerler">Кейіпкерлер</a>
+    <a href="#/zhattayiq">Бірге жаттайық</a>
+    <a href="#/test">Өзіңді тексер</a>
+    <a href="#/qurastyr">Ертегі жаса</a>
+  </nav>
+  <div class="head-actions">
+    <a class="glass-btn" href="#/kabinet" aria-label="Менің кабинетім"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+    <button class="glass-btn" id="open-drawer" type="button" aria-label="Түс пен дыбыс баптаулары">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>
+    </button>
+    <button class="pill nav-ai" type="button"><span class="lbl">Қиялшам</span><span class="orb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <button class="glass-btn menu-btn" type="button" aria-expanded="false" aria-label="Мәзір">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="site-foot" id="foot">
+  <span class="bloom a" aria-hidden="true"></span><span class="bloom b" aria-hidden="true"></span>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+  <div class="foot-body">
+    <div class="foot-cta rv">
+      <p class="label">[ Бірге жасайық ]</p>
+      <h2>Өз ертегің<br>бар ма?</h2>
+      <a class="pill pill-lg" href="#/qurastyr">Ертегі шеберханасы<span class="orb gold"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-col rv"><h4>Көр</h4><ul><li><a href="#/ertegiler">Ертегілер<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a href="#/ertegi/kendebai">Керқұла атты Кендебай<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a href="#/ertegi/er-tostik">Ер Төстік<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a href="#/ertegi/bauyrsaq">Бауырсақ<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li></ul></div>
+      <div class="foot-col rv"><h4>Таны · Үйрен</h4><ul><li><a href="#/keyipkerler">Кейіпкерлер<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a href="#/test">Айарумен сұрақ-жауап<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a href="#/zhattayiq">Бірге жаттайық<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li></ul></div>
+      <div class="foot-col rv"><h4>Жаса</h4><ul><li><a href="#/qurastyr">Ертегі шеберханасы<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a href="#/kabinet">Менің кабинетім<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li><li><a href="#/" data-about>Жоба туралы<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li></ul></div>
+    </div>
+    <div class="foot-bottom"><span><b>Ертегілер әлемі</b><i></i>© 2026 · «Генеративті ЖИ технологиялары арқылы қазақ ертегілерін визуализациялау және оқушылардың шығармашылық қабілетін дамыту» жобасы</span><span>Ертегілердің дереккөзі әр ертегінің «Мәтін» бөлімінде</span></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" inert aria-label="Баптаулар" aria-hidden="true">
+  <div class="drawer-head"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>Баптаулар</b><button class="icon-btn" id="close-drawer" type="button" aria-label="Жабу"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="drawer-note">Басты беттегі оюлы киіз доптардың түсін таңда. Төмен айналдырғанда дала мен доптар алтын кешке, сосын көгілдір аспанға ауысады.</p>
+  <p class="drawer-sub">Түс палитрасы</p>
+  <div class="themes" id="themes"></div>
+  <p class="drawer-sub">Дыбыс</p>
+  <div class="toggle-row">Домбыра әуені<button class="switch" type="button" data-sw="music" aria-label="Домбыра әуені"></button></div>
+  <div class="toggle-row">Дыбыс эффектілері<button class="switch" type="button" data-sw="sfx" aria-label="Дыбыс эффектілері"></button></div>
+  <div class="toggle-row">Қазақша дауыс<button class="switch" type="button" data-sw="voice" aria-label="Қазақша дауыс"></button></div>
+  <div class="drawer-foot"><div><span>Көлемді сахна</span><span>үш өлшемді көрініс</span></div><div><span>Мультфильм</span><span>екі өлшемді анимация</span></div><div><span>Дауыс</span><span id="voice-state">Тексерілуде</span></div></div>
+</aside>
+
+<button class="ai-fab" type="button" aria-expanded="false" aria-controls="ai-panel" aria-label="Қиялшам — ертегі сырласың">
+  <span class="ai-fab-face" aria-hidden="true"></span>
+  <span class="ai-fab-text">Қиялшам<small>ертегі сырласың</small></span>
+  <span class="ai-fab-hint" hidden>Сәлем, досым! Ертегі туралы сұра!</span>
+</button>
+<section class="ai-panel" id="ai-panel" hidden role="dialog" aria-labelledby="ai-title">
+  <header class="ai-hero">
+    <span class="ai-face" id="ai-face" aria-hidden="true"></span>
+    <div class="ai-hero-text"><b id="ai-title">Қиялшам</b><small id="ai-mode"><i class="ai-dot" aria-hidden="true"></i><span id="ai-mode-label">Демо көмекші</span></small></div>
+    <button class="icon-btn ai-x" id="ai-close" type="button" aria-label="Қиялшамды жабу"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="ai-orn" aria-hidden="true"></div>
+  <div class="ai-log" id="ai-log" aria-live="polite"></div>
+  <div class="ai-chips" id="ai-chips"></div>
+  <form class="ai-form" id="ai-form">
+    <button class="ai-mic" id="ai-mic" hidden type="button" aria-pressed="false" aria-label="Дауыспен сұрау"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <label for="ai-input" class="sr">Сұрағың</label>
+    <input id="ai-input" class="field" autocomplete="off" maxlength="300" placeholder="Қиялшамға сұрақ жаз…">
+    <button class="ai-send" type="submit" aria-label="Жіберу"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </form>
+  <p class="ai-note" id="ai-note">Демо режимі. Қиялшам сайттағы дайын жауаптарды қолданады.</p>
+</section>
+
+<dialog id="dlg"></dialog>
+
+<script src="js/art.js"></script>
+<script src="js/painted.js"></script>
+<script src="js/data.js"></script>
+<script src="js/data-plus.js"></script>
+<script src="js/data-new-tales.js"></script>
+<script src="js/voices.js"></script>
+<script src="js/voice-parts.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

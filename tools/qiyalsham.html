@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Қиялшам — кейіпкер парағы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<style>
+  body { background: radial-gradient(900px 500px at 80% -10%, #FFF1CC, transparent 60%), linear-gradient(180deg, #FBF7EE, #F3EEE2); }
+  .sheet { max-width: 1180px; margin: 0 auto; padding: 40px 20px 80px; }
+  .sheet h1 { font: 800 clamp(34px, 5vw, 56px)/1 Raleway, sans-serif; margin: 6px 0 12px; }
+  .sheet h2 { font: 800 24px Raleway, sans-serif; margin: 44px 0 14px; }
+  .sheet p { max-width: 760px; color: #4A5752; }
+  .hero { display: grid; grid-template-columns: 360px 1fr; gap: 32px; align-items: center; background: linear-gradient(135deg, #0F3B3A, #1C2B4F); color: #fff; border-radius: 32px; padding: 28px; }
+  .hero p { color: #D9E7E3; }
+  .hero .big { height: 340px; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .ctrl button { padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .08); color: #fff; font: 600 13px Inter, sans-serif; cursor: pointer; }
+  .ctrl button[aria-pressed="true"] { background: #FFD36B; color: #2A1A08; border-color: #FFD36B; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .cell { background: #fff; border-radius: 20px; padding: 10px 10px 14px; text-align: center; border: 1px solid rgba(176, 126, 24, .25); }
+  .cell .pic { height: 150px; }
+  .cell b { display: block; font: 700 14px Raleway, sans-serif; }
+  .cell small { color: #6B756F; font-size: 12px; }
+  .pal { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sw { width: 130px; border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid rgba(0, 0, 0, .08); font-size: 12px; }
+  .sw i { display: block; height: 56px; }
+  .sw span { display: block; padding: 6px 8px; }
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rules div { background: #fff; border-radius: 18px; padding: 16px 18px; border: 1px solid rgba(0, 0, 0, .06); }
+  .rules ul { margin: 6px 0 0; padding-left: 18px; color: #3F4B47; }
+  .sizes { display: flex; align-items: flex-end; gap: 24px; }
+  .sizes div { text-align: center; font-size: 12px; color: #6B756F; }
+  @media (max-width: 760px) { .hero, .rules { grid-template-columns: 1fr; } .hero .big { height: 260px; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <p class="label">[ Кейіпкер парағы · Character Design & Animation Sheet ]</p>
+  <h1>Қиялшам</h1>
+  <p>«Ертегілер әлемінің» ЖИ досы — сиқырлы алтын шам. Ертегілерді түсіндіреді, сұраққа жауап береді, білімді тексереді, ой салады. Мейірімді, қызығушы, сәл әзілқой; баланы «досым» деп атайды. Бұл парақтағы суреттердің бәрі сайттағы кодтан (<code>ART.qiyalsham()</code>) тікелей салынады, сондықтан кейіпкер барлық жерде бірдей.</p>
+
+  <div class="hero">
+    <div class="big" id="big"></div>
+    <div>
+      <h2 style="margin-top:0;color:#FFE9A6">Анимация күйлері</h2>
+      <p>Күйді таңдаңыз. «Сөйлеу» күйінде ауыз дауыстың қаттылығына (<code>--mouth</code>) сай ашылады; дауыс жоқта өзі қимылдайды.</p>
+      <div class="ctrl" id="ctrl"></div>
+    </div>
+  </div>
+
+  <h2>Жеті күй</h2>
+  <div class="grid" id="states"></div>
+
+  <h2>Түстер палитрасы</h2>
+  <div class="pal">
+    <div class="sw"><i style="background:#F7CF5A"></i><span><b>Алтын</b> #F7CF5A — дене</span></div>
+    <div class="sw"><i style="background:#D9971E"></i><span><b>Қою алтын</b> #D9971E — көлеңке</span></div>
+    <div class="sw"><i style="background:#9A6510"></i><span><b>Ою</b> #9A6510 — қошқар мүйіз</span></div>
+    <div class="sw"><i style="background:#2EC4B6"></i><span><b>Тұмар тас</b> #2EC4B6</span></div>
+    <div class="sw"><i style="background:linear-gradient(#7FF0E0,#FFE07A,#FFB13B)"></i><span><b>Сиқыр жалыны</b></span></div>
+    <div class="sw"><i style="background:#16756E"></i><span><b>Көз</b> #16756E</span></div>
+    <div class="sw"><i style="background:#3A2108"></i><span><b>Контур</b> #3A2108</span></div>
+  </div>
+
+  <h2>Құрылысы мен ережелері</h2>
+  <div class="rules">
+    <div><b>Пішіні</b><ul>
+      <li>Дене — дөңгелек алтын шам, оң жақта ұзын тұмсығы, сол жақта тұтқасы (тыңдағанда «құлақ»).</li>
+      <li>Қақпақтың үстінде көгілдір тұмар тас пен сиқырлы жалын — кейіпкердің «шашы».</li>
+      <li>Дененің төменгі жағында қошқар мүйіз оюы.</li>
+      <li>Көз үлкен: ақ, көгілдір-жасыл қарашық, екі жарқыл. Ұрт қызыл.</li></ul></div>
+    <div><b>Қолдану</b><ul>
+      <li>Кейіпкерді созуға, түсін өзгертуге, бетін басқа жерге жылжытуға болмайды.</li>
+      <li>Күй бір уақытта біреу ғана; әр күй 1–3 секунд, сосын тыныштыққа оралады.</li>
+      <li>Жарқыл мен ұшқын жұмсақ болсын; жыпылықтайтын жарық пайдаланылмайды.</li>
+      <li>Қозғалысты азайту баптауы қосулы болса, анимация тоқтайды.</li></ul></div>
+  </div>
+
+  <h2>Өлшемдер</h2>
+  <div class="sizes" id="sizes"></div>
+</div>
+<script src="../js/art.js"></script>
+<script>
+  const S = [['idle', 'Тыныштық', 'Idle — қалқып, жалыны лапылдайды, көзін жыпылықтатады'], ['talk', 'Сөйлеу', 'Talking — ауызы дауыспен бірге'], ['listen', 'Тыңдау', 'Listening — еңкейіп, тұтқасынан дыбыс толқыны'], ['think', 'Ойлану', 'Thinking — жоғары қарап, жұлдызшалар көтеріледі'],
+    ['happy', 'Қуаныш', 'Happy — күлген көз, секіріп, ұшқын шашады'], ['surprised', 'Таңдану', 'Surprised — үлкен көз, «О» ауыз, жалыны лап етеді'], ['cheer', 'Қолдау', 'Encouraging — көз қысып, бас изеп, жүрек ұшырады']];
+  const state = (s) => (s === 'idle' ? '' : s);
+  document.getElementById('states').innerHTML = S.map(([k, n, d]) => `<div class="cell"><div class="pic">${ART.qiyalsham({ state: state(k) }).replace('class="qs', `class="qs${k === 'talk' ? ' auto' : ''}`)}</div><b>${n}</b><small>${d}</small></div>`).join('');
+  const big = document.getElementById('big');
+  const show = (k) => {
+    big.innerHTML = ART.qiyalsham({ state: state(k) }).replace('class="qs', `class="qs${k === 'talk' ? ' auto' : ''}`);
+    document.querySelectorAll('#ctrl button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
+  };
+  document.getElementById('ctrl').innerHTML = S.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
+  document.getElementById('ctrl').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.k); });
+  show('idle');
+  document.getElementById('sizes').innerHTML = [[64, 'Батырма (FAB)'], [96, 'Сөйлесу терезесі'], [160, 'Карточка'], [260, 'Үлкен көрініс']].map(([px, n]) => `<div><div style="width:${px}px;height:${px}px">${ART.qiyalsham({})}</div>${px} px — ${n}</div>`).join('');
+</script>
+</body>
+</html>

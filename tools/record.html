@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Диктордың жазу беті — Ертегілер әлемі</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0F1F1A; --muted: #5E6B66; --emerald: #0E8A65; --emerald-l: #E2F5EC; --gold: #E8A817; --red: #D8463E; --card: #FFFFFF; --line: rgba(15, 31, 26, .1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 Inter, system-ui, sans-serif; color: var(--ink); background: linear-gradient(180deg, #FBFAF6, #F2EFE6); min-height: 100vh; }
+  h1, h2 { font-family: Raleway, sans-serif; margin: 0; letter-spacing: -.02em; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; display: grid; grid-template-columns: 340px 1fr; gap: 22px; }
+  header.top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  header.top p { margin: 6px 0 0; color: var(--muted); max-width: 640px; }
+  .progress { font-weight: 700; color: var(--emerald); }
+  aside, main { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 18px 40px -28px rgba(7, 60, 44, .35); }
+  aside { padding: 16px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 140px); position: sticky; top: 16px; }
+  label.f { font-size: 13px; font-weight: 600; color: var(--muted); }
+  select, input[type=search] { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; background: #fff; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  ol { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; border-top: 1px solid var(--line); }
+  ol li button { width: 100%; text-align: left; display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 9px 6px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; font-size: 13.5px; cursor: pointer; border-radius: 8px; }
+  ol li button:hover { background: #F6F4EE; }
+  ol li button.on { background: var(--emerald-l); }
+  .st { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #C9D3CE; display: grid; place-items: center; font-size: 12px; color: #fff; }
+  .st.ok { background: var(--emerald); border-color: var(--emerald); }
+  .st.new { background: var(--gold); border-color: var(--gold); }
+  .who { font-weight: 700; display: block; font-size: 12px; color: var(--emerald); }
+  main { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { padding: 5px 12px; border-radius: 999px; background: #F2EFE6; font-size: 13px; font-weight: 600; }
+  .tag.role { background: var(--emerald-l); color: #07563F; }
+  .line { font-family: Raleway, sans-serif; font-weight: 700; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.3; margin: 6px 0; }
+  .hint { color: var(--muted); font-size: 14px; }
+  .meter { height: 10px; border-radius: 99px; background: #EEF0EC; overflow: hidden; }
+  .meter span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--emerald), var(--gold), var(--red)); transition: width .06s; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button.b { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: 600 15px Inter, sans-serif; cursor: pointer; }
+  button.b:disabled { opacity: .45; cursor: default; }
+  button.rec { background: var(--red); color: #fff; border-color: var(--red); }
+  button.rec.on { animation: pulse 1s infinite; }
+  button.save { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  kbd { font: 600 12px Inter, sans-serif; padding: 2px 6px; border-radius: 6px; background: #F2EFE6; border: 1px solid var(--line); }
+  .note { background: #FFF6DD; border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+  .err { background: #FDE8E6; color: #8A1F18; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(216, 70, 62, .18); } }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } aside { position: static; max-height: 360px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>Диктордың жазу беті</h1>
+      <p>Сөйлемді дауыстап оқыңыз: <kbd>Бос орын</kbd> — жазуды бастау не тоқтату, <kbd>Enter</kbd> — сақтап, келесіге өту, <kbd>←</kbd> <kbd>→</kbd> — алдыңғы, келесі сөйлем. Жазба браузердің «Жүктеулер» қалтасына сақталады.</p></div>
+    <p class="progress" id="progress"></p>
+  </header>
+  <aside>
+    <label class="f" for="group">Бөлім</label><select id="group"></select>
+    <label class="f" for="role">Дауыс</label><select id="role"></select>
+    <label class="chk"><input type="checkbox" id="todo" checked> Тек жазылмағандар</label>
+    <ol id="list"></ol>
+  </aside>
+  <main>
+    <div class="meta" id="meta"></div>
+    <p class="line" id="text"></p>
+    <p class="hint" id="file"></p>
+    <div class="meter" aria-hidden="true"><span id="lvl"></span></div>
+    <div class="row">
+      <button class="b rec" id="rec">● Жазу</button>
+      <button class="b" id="play" disabled>▶ Тыңдау</button>
+      <button class="b save" id="save" disabled>✓ Сақтау және келесі</button>
+      <button class="b" id="prev">← Алдыңғы</button>
+      <button class="b" id="next">Келесі →</button>
+    </div>
+    <p class="note" id="note">Тыныш бөлмеде, микрофоннан 20–30 см қашықтықта отырыңыз. Ертегіні балаларға айтқандай, асықпай, анық оқыңыз. Басы мен соңындағы үнсіздікті жүйе өзі қиып тастайды.</p>
+    <p class="note">Барлығын жазып болған соң, жобаның қалтасында мына команданы іске қосыңыз — жазбалар сайттағы орнына өзі түседі:<br><kbd>node tools/make-voices.js --import ~/Downloads</kbd></p>
+  </main>
+</div>
+<script src="lines.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const LINES = window.LINES, ROLE_KK = window.ROLE_KK;
+  const saved = new Set(JSON.parse(localStorage.getItem('ertegi:rec') || '[]'));
+  const isDone = (l) => l.done || saved.has(l.file);
+  let view = [], cur = 0, stream = null, rec = null, chunks = [], blob = null, url = '', audio = null, an = null;
+
+  const groups = [...new Set(LINES.map((l) => l.group))];
+  $('#group').innerHTML = '<option value="">Барлығы</option>' + groups.map((g) => `<option>${g}</option>`).join('');
+  $('#role').innerHTML = '<option value="">Барлық дауыс</option>' + Object.entries(ROLE_KK).filter(([k]) => LINES.some((l) => l.role === k)).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+
+  function filter() {
+    const g = $('#group').value, r = $('#role').value, todo = $('#todo').checked;
+    view = LINES.filter((l) => (!g || l.group === g) && (!r || l.role === r) && (!todo || !isDone(l)));
+    cur = Math.min(cur, Math.max(0, view.length - 1));
+    drawList(); show();
+  }
+  function drawList() {
+    $('#list').innerHTML = view.map((l, i) => `<li><button data-i="${i}" class="${i === cur ? 'on' : ''}"><span class="st ${l.done ? 'ok' : saved.has(l.file) ? 'new' : ''}">${isDone(l) ? '✓' : ''}</span><span><span class="who">${l.who}</span>${l.text}</span></button></li>`).join('');
+    const done = LINES.filter(isDone).length;
+    $('#progress').textContent = `Жазылды: ${done} / ${LINES.length}`;
+  }
+  function show() {
+    reset();
+    const l = view[cur];
+    if (!l) { $('#text').textContent = 'Бұл бөлімде жазылмаған сөйлем қалмады. Жарайсыз!'; $('#meta').innerHTML = ''; $('#file').textContent = ''; return; }
+    $('#meta').innerHTML = `<span class="tag">${l.group}</span><span class="tag">${l.who}</span><span class="tag role">${ROLE_KK[l.role]} дауысы</span>`;
+    $('#text').textContent = l.text;
+    $('#file').textContent = `Файл: ${l.file}` + (isDone(l) ? ' · бұрын жазылған' : '');
+    document.querySelectorAll('#list button').forEach((b) => b.classList.toggle('on', +b.dataset.i === cur));
+    const on = document.querySelector('#list button.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
+  function reset() {
+    blob = null; if (url) URL.revokeObjectURL(url); url = '';
+    $('#play').disabled = true; $('#save').disabled = true;
+  }
+
+  async function mic() {
+    if (stream) return stream;
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false, channelCount: 1 } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    an = ctx.createAnalyser(); an.fftSize = 1024;
+    ctx.createMediaStreamSource(stream).connect(an);
+    const buf = new Float32Array(an.fftSize);
+    (function tick() { an.getFloatTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v)); $('#lvl').style.width = Math.min(100, p * 140) + '%'; requestAnimationFrame(tick); })();
+    return stream;
+  }
+  async function toggle() {
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    try { await mic(); } catch (e) { $('#note').className = 'note err'; $('#note').textContent = 'Микрофонға рұқсат берілмеді. Браузердің мекенжай жолындағы микрофон белгісін басып, рұқсат беріңіз.'; return; }
+    reset();
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg'].find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+    rec = new MediaRecorder(stream, type ? { mimeType: type } : {});
+    chunks = [];
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = () => {
+      blob = new Blob(chunks, { type: rec.mimeType });
+      url = URL.createObjectURL(blob);
+      $('#rec').classList.remove('on'); $('#rec').textContent = '● Қайта жазу';
+      $('#play').disabled = false; $('#save').disabled = false;
+      $('#save').focus();
+    };
+    rec.start();
+    $('#rec').classList.add('on'); $('#rec').textContent = '■ Тоқтату';
+  }
+  function play() { if (!url) return; if (audio) audio.pause(); audio = new Audio(url); audio.play(); }
+  function save() {
+    const l = view[cur]; if (!blob || !l) return;
+    const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+    const a = document.createElement('a');
+    a.href = url; a.download = l.file.replace(/\.mp3$/, '').split('/').join('__') + '.' + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    saved.add(l.file); localStorage.setItem('ertegi:rec', JSON.stringify([...saved]));
+    const u = url; url = ''; setTimeout(() => URL.revokeObjectURL(u), 4000);
+    if ($('#todo').checked) { view.splice(cur, 1); } else cur = Math.min(view.length - 1, cur + 1);
+    $('#rec').textContent = '● Жазу';
+    drawList(); show(); $('#rec').focus();
+  }
+  $('#rec').addEventListener('click', toggle);
+  $('#play').addEventListener('click', play);
+  $('#save').addEventListener('click', save);
+  $('#prev').addEventListener('click', () => { cur = Math.max(0, cur - 1); show(); });
+  $('#next').addEventListener('click', () => { cur = Math.min(view.length - 1, cur + 1); show(); });
+  $('#list').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { cur = +b.dataset.i; show(); } });
+  ['#group', '#role', '#todo'].forEach((s) => $(s).addEventListener('change', () => { cur = 0; filter(); }));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('select, input')) return;
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (e.key === 'Enter' && blob) { e.preventDefault(); save(); }
+    else if (e.key === 'ArrowRight') { cur = Math.min(view.length - 1, cur + 1); show(); }
+    else if (e.key === 'ArrowLeft') { cur = Math.max(0, cur - 1); show(); }
+  });
+  filter();
+})();
+</script>
+</body>
+</html>

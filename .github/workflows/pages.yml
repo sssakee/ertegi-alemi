@@ -1,0 +1,36 @@
+name: Ертегілер әлемін жариялау
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Сайт файлдарын дайындау
+        run: |
+          for script in js/*.js server.js; do node --check "$script"; done
+          mkdir _site
+          cp index.html _site/
+          cp -R assets css js _site/
+          find audio -name '*.mp3' -type f -exec cp --parents {} _site/ \;
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deploy

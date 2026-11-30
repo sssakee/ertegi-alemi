@@ -1,0 +1,33 @@
+/* Hand-painted staging (js/painted.js): sprite motion, contact shadows, cinematic frame. */
+.scene-svg.painted .spr, .scene-svg.painted .cshadow { transform-box: fill-box; transform-origin: 50% 100%; }
+.scene-svg.painted .cshadow { transform-origin: 50% 50%; }
+.painted .actor.idle .spr, .painted .actor.talk .spr { animation: pBreathe 3.4s ease-in-out infinite alternate; }
+.painted .actor.walk .spr { animation: pWalk .55s ease-in-out infinite alternate; }
+.painted .actor.run .spr { animation: pRun .32s ease-in-out infinite alternate; }
+.painted .actor.gallop .spr { animation: pGallop .36s ease-in-out infinite alternate; }
+.painted .actor.jump .spr { animation: pJump .9s cubic-bezier(.3, .7, .4, 1) infinite alternate; }
+.painted .actor.shake .spr { animation: pShake .6s ease-in-out infinite alternate; }
+.painted .actor.fly .spr, .painted .actor.float .spr { animation: pFly 1.8s ease-in-out infinite alternate; }
+.painted .actor.speaking .spr { animation: pTalk .42s ease-in-out infinite alternate; }
+.painted .actor.gallop .cshadow, .painted .actor.jump .cshadow, .painted .actor.run .cshadow { animation: pShadow .36s ease-in-out infinite alternate; }
+.painted .speaking > .pose { filter: drop-shadow(0 0 10px rgba(255, 226, 150, .4)); }
+
+@keyframes pBreathe { to { transform: scale(1.006, 1.014) rotate(.3deg); } }
+@keyframes pWalk { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-7px) rotate(1deg); } }
+@keyframes pRun { from { transform: translateY(0) rotate(2deg); } to { transform: translateY(-12px) rotate(4deg); } }
+@keyframes pGallop { from { transform: translateY(0) rotate(-2.5deg); } to { transform: translateY(-16px) rotate(2deg); } }
+@keyframes pJump { from { transform: translateY(0) scale(1.03, .96); } to { transform: translateY(-34px) scale(.98, 1.03); } }
+@keyframes pShake { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg) translateX(3px); } }
+@keyframes pFly { from { transform: translateY(-10px) rotate(-2deg); } to { transform: translateY(10px) rotate(2deg); } }
+@keyframes pTalk { from { transform: scale(1, 1); } to { transform: scale(1.01, 1.025) translateY(-2px); } }
+@keyframes pShadow { to { transform: scale(.8); opacity: .65; } }
+
+/* Letterbox bars slide in while a painted scene plays. */
+.stage:has(.scene-svg.painted)::before, .stage:has(.scene-svg.painted)::after { content: ''; position: absolute; left: 0; right: 0; height: 0; background: #050302; z-index: 2; pointer-events: none; transition: height .9s cubic-bezier(.16, 1, .3, 1); }
+.stage:has(.scene-svg.painted)::before { top: 0; }
+.stage:has(.scene-svg.painted)::after { bottom: 0; }
+.player:not(.paused) .stage:has(.scene-svg.painted)::before, .player:not(.paused) .stage:has(.scene-svg.painted)::after { height: 6%; }
+
+/* Covers from the key art keep the card hover zoom of the vector covers. */
+.scene-svg.painted-cover { display: block; width: 100%; height: 100%; }
+.scene-svg.painted .dust { filter: blur(10px); opacity: .5; }
