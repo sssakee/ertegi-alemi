@@ -1432,6 +1432,7 @@
         const t = /бүгінгі/.test(q) ? todayTale() : (currentTale() || pick(readyTales()));
         return { text: `Тыңда, досым. «${t.title}». ${t.summary} Бұл ертегі бізге мынаны үйретеді: ${t.moral}`, card: t, cardLabel: 'Мультфильмін көр' };
       }
+      if (section() === 'studio' && /емле|қате/.test(q)) return { text: 'Кадрыңның мәтінін жазып, «Кеңес алу» батырмасын бас. Шеберхана сөйлемдеріңді осы құрылғыда тексереді.', links: [{ href: '#/qurastyr', label: 'Шеберханаға' }] };
       if (/сөз түсіндір|сөздік|түсініксіз сөз/.test(q)) return { text: 'Қай сөзді түсіндірейін? Біреуін таңда немесе өзің жаз: «Жұрт деген не?»', choices: shuffle(Object.keys(WORDS)).slice(0, 8).map((w) => ({ label: cap(w), value: `${cap(w)} деген не?` })) };
       if (/идея|ой бер|ой сал|не жазам|ертегі жаз/.test(q)) {
         const h = pick(['Кендебай', 'Бауырсақ', 'кішкентай тышқан', 'ақылды қарлығаш', 'Тазша бала']);
@@ -1566,10 +1567,11 @@
     $('#open-drawer').addEventListener('click', open);
     $('#close-drawer').addEventListener('click', close);
     s.addEventListener('click', close);
-    d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); $('#open-drawer').focus(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !d.inert) close(); });
     $('#themes').addEventListener('click', (e) => {
       const b = e.target.closest('[data-theme]'); if (!b) return;
       store.set('theme', b.dataset.theme); drawThemes();
+      $('#themes [aria-pressed="true"]').focus();
       if (home) { stopHome(); renderHome(); watchReveals(main); }
     });
     $$('[data-sw]').forEach((b) => b.addEventListener('click', () => {
