@@ -67,7 +67,7 @@
     },
     kunekei: {
       title: 'Күн астындағы Күнікей қыз', kind: 'Қазақ халық ертегісі (бейімделген баяндау)', minutes: 4,
-      source: { label: 'massaget.kz, «Күн астындағы Күнікей сұлу (ертегі)», А. Оралқызы баяндауы', url: 'https://massaget.kz/layfstayl/debiet/ertegi/41742/' },
+      source: { label: 'massaget.kz, «Күн астындағы Күнікей сұлу (ертегі)», А. Оралқызы баяндауы', url: 'https://massaget.kz/ertegi/kun-astyindagyi-kunkey-sulu-erteg-41742/' },
       summary: 'Жесірдің жалғыз ұлы ханның қиын тапсырмаларын орындап, ғажайып серіктерінің көмегімен Күн астындағы Күнікей сұлуға қосылады.',
       moral: 'Адал еңбек пен шынайы достық кез келген қиындықты жеңеді.',
       chars: ['kunikei', 'kunikei-bala', 'kunikei-uazir'],
