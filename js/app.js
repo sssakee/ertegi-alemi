@@ -157,15 +157,19 @@
         <div class="stage"><div class="stage-inner"></div><div class="card-layer"></div></div>
         <p class="subs" aria-live="polite"></p>
         <div class="controls">
-          <button class="ctl" data-k="prev" aria-label="Алдыңғы кадр">${I.prev}</button>
-          <button class="ctl ctl-main" data-k="play" aria-label="Ойнату">${I.play}</button>
-          <button class="ctl" data-k="next" aria-label="Келесі кадр">${I.next}</button>
+          <div class="playback-main" role="group" aria-label="Ойнату">
+            <button class="ctl" data-k="prev" aria-label="Алдыңғы кадр">${I.prev}</button>
+            <button class="ctl ctl-main" data-k="play" aria-label="Ойнату">${I.play}</button>
+            <button class="ctl" data-k="next" aria-label="Келесі кадр">${I.next}</button>
+            <span class="ctl-count" aria-label="Кадр нөмірі"></span>
+            <button class="ctl" data-k="full" aria-label="Толық экран">${I.full}</button>
+          </div>
+          <div class="playback-options" role="group" aria-label="Дыбыс пен мәтін">
+            <button class="ctl" data-k="voice" aria-pressed="${SOUND.voiceEnabled}" aria-label="Дауыс">${I.sound}<span>Дауыс</span></button>
+            <button class="ctl" data-k="music" aria-pressed="${SOUND.musicEnabled}" aria-label="Домбыра әуені">${I.music}<span>Әуен</span></button>
+            <button class="ctl" data-k="cc" aria-pressed="${this.cc}" aria-label="Субтитр">${I.cc}<span>Мәтін</span></button>
+          </div>
           <div class="segs" role="group" aria-label="Кадрлар">${scenes.map((_, i) => `<button class="seg" data-i="${i}" aria-label="${i + 1}-кадр"><span></span></button>`).join('')}</div>
-          <span class="ctl-count" aria-hidden="true"></span>
-          <button class="ctl" data-k="voice" aria-pressed="${SOUND.voiceEnabled}" aria-label="Дауыс">${I.sound}</button>
-          <button class="ctl" data-k="music" aria-pressed="${SOUND.musicEnabled}" aria-label="Домбыра әуені">${I.music}</button>
-          <button class="ctl" data-k="cc" aria-pressed="${this.cc}" aria-label="Субтитр">${I.cc}</button>
-          <button class="ctl" data-k="full" aria-label="Толық экран">${I.full}</button>
         </div>
         ${this.hasNarration ? '' : `<p class="voice-note">${esc(NO_VOICE)}</p>`}
       </div>`;
@@ -180,9 +184,16 @@
         if (k === 'voice') toggleVoice();
         if (k === 'music') { SOUND.setMusic(!SOUND.musicEnabled); b.setAttribute('aria-pressed', SOUND.musicEnabled); syncSwitches(); if (SOUND.musicEnabled && this.playing) SOUND.music(this.opts.mood); }
         if (k === 'cc') { this.cc = !this.cc; store.set('cc', this.cc); b.setAttribute('aria-pressed', this.cc); this.box.classList.toggle('no-cc', !this.cc); }
-        if (k === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else if (this.box.requestFullscreen) this.box.requestFullscreen(); }
+        if (k === 'full') this.toggleFull();
       });
       this.box.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && this.box.classList.contains('expanded')) { e.preventDefault(); this.closeExpanded(); $('[data-k="full"]', this.box).focus(); return; }
+        if (e.key === 'Tab' && this.box.classList.contains('expanded')) {
+          const controls = $$('button:not(:disabled)', this.box).filter(b => b.getClientRects().length);
+          const first = controls[0], last = controls[controls.length - 1];
+          if (e.shiftKey && (e.target === first || e.target === this.box)) { e.preventDefault(); last?.focus(); }
+          else if (!e.shiftKey && e.target === last) { e.preventDefault(); first?.focus(); }
+        }
         if (e.target !== this.box) return;
         if (e.key === ' ' || e.key === 'k') { e.preventDefault(); this.toggle(); }
         if (e.key === 'ArrowRight') this.advance();
@@ -416,6 +427,22 @@
     }
 
     advance() { this.i < this.scenes.length - 1 ? this.go(this.i + 1, true) : this.end(); }
+    async toggleFull() {
+      if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+      if (this.box.classList.contains('expanded')) { this.closeExpanded(); return; }
+      try {
+        if (!this.box.requestFullscreen) throw new Error('unsupported');
+        await this.box.requestFullscreen();
+      } catch {
+        this.box.classList.add('expanded'); document.body.classList.add('player-expanded');
+        $('[data-k="full"]', this.box).setAttribute('aria-label', 'Толық экраннан шығу');
+        this.box.focus({ preventScroll: true });
+      }
+    }
+    closeExpanded() {
+      this.box.classList.remove('expanded'); document.body.classList.remove('player-expanded');
+      $('[data-k="full"]', this.box).setAttribute('aria-label', 'Толық экран');
+    }
     setPlaying(p) {
       this.playing = p;
       const b = $('[data-k="play"]', this.el);
@@ -432,7 +459,7 @@
     }
     resume() { this.setPlaying(true); this.cards.innerHTML = ''; this.anims.forEach((a) => a.play()); this.runLine(); }
     end() { this.token++; clearTimeout(this.timer); stopLines(); this.setPlaying(false); this.ended = true; this.endCard(); SOUND.sfx('win'); award(5, this.opts.taleId && "film:" + this.opts.taleId); }
-    destroy() { this.token++; clearTimeout(this.timer); cancelAnimationFrame(this.lipRaf); stopLines(); SOUND.stopMusic(); this.anims.forEach((a) => a.cancel()); }
+    destroy() { this.closeExpanded(); this.token++; clearTimeout(this.timer); cancelAnimationFrame(this.lipRaf); stopLines(); SOUND.stopMusic(); this.anims.forEach((a) => a.cancel()); }
   }
 
   // Size a speech bubble's box to its text once it is in the document.
@@ -791,10 +818,10 @@
 
   /* ---------- tale page ---------- */
   const TABS = [
-    { k: 'multfilm', label: 'Ертегі видеосын көру', icon: 'film' },
-    { k: 'audio', label: 'Дауыспен тыңдау', icon: 'ear' },
-    { k: 'keyipkerler', label: 'Кейіпкерлер әлемі', icon: 'users' },
-    { k: 'matin', label: 'Ертегі мәтіні', icon: 'book' },
+    { k: 'multfilm', label: 'Көру', icon: 'film' },
+    { k: 'audio', label: 'Тыңдау', icon: 'ear' },
+    { k: 'keyipkerler', label: 'Кейіпкерлер', icon: 'users' },
+    { k: 'matin', label: 'Оқу', icon: 'book' },
   ];
   function renderTale(id, tab) {
     const t = tale(id);
@@ -834,7 +861,7 @@
     bindCharCards($('.cast-row', main));
     const panel = $('#panel');
     if (tab === 'multfilm') {
-      panel.innerHTML = `<div id="player"></div><button class="btn btn-primary scene-to-studio" type="button">Осы көріністі шеберханада бейнелеу</button><div class="strip"><h2 class="h3">Кейіпкерлер</h2><p class="muted">Кейіпкерді бас — ол өзін таныстырып, сұрағыңа жауап береді.</p><div class="chars-row">${t.chars.map((c) => charCard(c)).join('')}</div></div>`;
+      panel.innerHTML = `<div id="player"></div><div class="player-actions"><button class="btn btn-primary scene-to-studio" type="button">Көрініс жасау</button><button class="btn btn-ghost qs-btn" type="button" data-qs="${esc(t.title + ' туралы айтшы')}">Қиялшамнан сұра</button></div><div class="strip"><h2 class="h3">Кейіпкерлер</h2><p class="muted">Кейіпкерді бас — ол өзін таныстырып, сұрағыңа жауап береді.</p><div class="chars-row">${t.chars.map((c) => charCard(c)).join('')}</div></div>`;
       current = new Player($('#player'), t.scenes, { title: t.title, kind: t.kind, taleId: t.id, mood: t.mood, grade: t.grade, minutes: t.minutes, quiz: `#/test/${t.id}`, onChars: () => { location.hash = `#/ertegi/${t.id}/keyipkerler`; } });
       $('.scene-to-studio').addEventListener('click', () => {
         const scene = t.scenes[Math.max(0, current.i)];
@@ -1405,6 +1432,8 @@
   /* ---------- Қиялшам: the AI fairy-tale companion ---------- */
   const Assistant = (() => {
     const fab = $('.ai-fab'), panel = $('#ai-panel'), log = $('#ai-log'), form = $('#ai-form'), input = $('#ai-input'), chipsBox = $('#ai-chips'), mic = $('#ai-mic');
+    let returnFocus = null;
+    const restoreFocus = () => { const target = returnFocus?.isConnected && returnFocus.getClientRects().length ? returnFocus : $('.menu-btn'); target.focus(); };
     let greeted = false, pending = null, riddle = null, history = [], status = { ai: false };
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     const readyTales = () => TALES.filter(ready);
@@ -1604,7 +1633,8 @@
       chipsBox.innerHTML = chips.map((c) => `<button class="ai-chip" type="button">${esc(c)}</button>`).join('');
     }
     chipsBox.addEventListener('click', (e) => { const b = e.target.closest('.ai-chip'); if (b) send(b.textContent, true); });
-    function open(q) {
+    function open(q, trigger = document.activeElement) {
+      if (panel.hidden) returnFocus = trigger;
       current?.pause?.();
       panel.classList.remove('is-closing'); panel.hidden = false; fab.setAttribute('aria-expanded', 'true'); document.body.classList.add('ai-open');
       $('.ai-fab-hint').hidden = true;
@@ -1625,10 +1655,10 @@
     function close() {
       if (panel.hidden) return;
       if (!reduceMotion) { panel.classList.add('is-closing'); setTimeout(() => { panel.classList.remove('is-closing'); if (fab.getAttribute('aria-expanded') === 'false') panel.hidden = true; }, 210); } else panel.hidden = true; fab.setAttribute('aria-expanded', 'false'); document.body.classList.remove('ai-open'); stopVoice(); if (recognition) recognition.abort(); mood('idle'); }
-    fab.addEventListener('click', () => (fab.getAttribute('aria-expanded') === 'true' ? close() : open()));
-    $('#ai-close').addEventListener('click', () => { close(); fab.focus(); });
+    fab.addEventListener('click', () => (fab.getAttribute('aria-expanded') === 'true' ? close() : open(undefined, fab)));
+    $('#ai-close').addEventListener('click', () => { close(); restoreFocus(); });
     mic.addEventListener('click', listen);
-    panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); fab.focus(); } });
+    panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); restoreFocus(); } });
     form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value.trim(); if (v) send(v); });
     addEventListener('hashchange', () => { if (!panel.hidden) drawChips(); });
     $('#ai-face').innerHTML = ART.qiyalsham({ alt: '' });
@@ -1646,7 +1676,7 @@
     try {
       if (!sessionStorage.getItem('ertegi:hint')) setTimeout(() => { if (panel.hidden) { $('.ai-fab-hint').hidden = false; mood('happy', 1500); sessionStorage.setItem('ertegi:hint', '1'); setTimeout(() => { $('.ai-fab-hint').hidden = true; }, 7000); } }, 6000);
     } catch (e) { /* storage blocked: no hint */ }
-    return { open, close, ask: (q) => open(q) };
+    return { open, close, ask: (q, trigger) => open(q, trigger) };
   })();
 
   /* ---------- drawer: palette and sound ---------- */
@@ -1764,12 +1794,12 @@
   $('#dlg').addEventListener('close', () => { if ($('#b-player') && current && current.destroy) { current.destroy(); current = null; } stopLines(); });
   $('#dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') e.target.close(); });
   $('.menu-btn').addEventListener('click', (e) => { const o = document.body.classList.toggle('nav-open'); e.currentTarget.setAttribute('aria-expanded', o); });
-  $('.nav-ai').addEventListener('click', () => Assistant.open());
+  $$('.nav-ai, .nav-assistant').forEach(b => b.addEventListener('click', () => { document.body.classList.remove('nav-open'); $('.menu-btn').setAttribute('aria-expanded', 'false'); Assistant.open(undefined, b); }));
   // Any «Қиялшамнан сұра» button on the site: data-qs holds the question.
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-qs]'); if (!b) return;
     const dlg = $('#dlg'); if (dlg.open) dlg.close();
-    Assistant.ask(b.dataset.qs);
+    Assistant.ask(b.dataset.qs, b);
   });
   $$('[data-about]').forEach((a) => a.addEventListener('click', () => setTimeout(() => { const el = $('#about'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, 900)));
   $('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); main.scrollIntoView(); });

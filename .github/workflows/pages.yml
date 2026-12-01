@@ -27,6 +27,7 @@ jobs:
           python3 -m http.server 8766 --bind 127.0.0.1 > /tmp/site-server.log 2>&1 &
           node tests/data.cjs
           CHROME_CHANNEL=chromium node tests/smoke.cjs
+          CHROME_CHANNEL=chromium node tests/layout.cjs
       - name: Сайт файлдарын дайындау
         run: |
           for script in js/*.js server.js; do node --check "$script"; done
