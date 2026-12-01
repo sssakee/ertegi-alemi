@@ -732,13 +732,13 @@
     const neck = 'M36 -94 C48 -114 62 -126 70 -132 L86 -118 C74 -104 68 -90 64 -76 C56 -70 44 -72 38 -80 Z';
     let hd = Q(neck, b) + over(neck, 'vol');
     const head = 'M60 -134 C70 -150 90 -148 96 -136 L110 -112 C114 -102 106 -96 96 -98 L76 -104 C64 -110 56 -122 60 -134 Z';
-    // A deer (o.antlers = antler colour) gets branched antlers instead of goat horns.
-    if (o.antlers) hd += ['M70 -140 C66 -160 60 -176 52 -190', 'M64 -164 C56 -168 48 -166 42 -170', 'M58 -180 C54 -186 48 -188 44 -194', 'M74 -142 C80 -160 86 -172 94 -184', 'M82 -164 C88 -166 94 -164 100 -168'].map((d) => L(d, PO, 7) + L(d, o.antlers, 4.4)).join('');
+    // Golden saiga horns are unbranched.
+    if (o.antlers) hd += ['M70 -140 C66 -164 66 -180 70 -195', 'M79 -140 C78 -163 82 -180 89 -194'].map((d) => L(d, PO, 7) + L(d, o.antlers, 4.4)).join('');
     else if (!kid) hd += L('M70 -142 C66 -164 52 -172 44 -168', PO, 8) + L('M70 -142 C66 -164 52 -172 44 -168', '#CDB892', 5.4) + thin('M66 -152 l-5 2 M62 -160 l-5 1', '#9A8460', 1.4);
     else hd += Q('M70 -142 C70 -150 74 -152 76 -146 Z', '#CDB892', 1.4);
     hd += Q('M66 -130 L44 -128 L58 -118 Z', b, 1.6) + thin('M62 -128 L50 -126', '#E7A1B0', 2.4, 0.8);
     hd += Q(head, b) + over(head, 'face');
-    if (!kid) hd += Q('M96 -100 C94 -88 92 -80 86 -76 C84 -86 86 -94 88 -100 Z', b, 1.4);
+    if (!kid && !o.antlers) hd += Q('M96 -100 C94 -88 92 -80 86 -76 C84 -86 86 -94 88 -100 Z', b, 1.4);
     hd += pEye(80, -128, kid ? 5.6 : 4.8, '#8A5A14', kid ? 'lash' : '');
     hd += `<ellipse cx="106" cy="-112" rx="2.2" ry="2.8" fill="#3A2420"/>`;
     hd += G('mouth', G('m-closed', thin('M98 -102 q4 2 8 -1', '#3A2420', 1.8)) + G('m-open', Q('M96 -103 C96 -96 106 -96 106 -103 Z', '#6E1F24', 1.4)));
@@ -1603,7 +1603,7 @@
       if (h >= 215 && !flying && !NOT_PERSON.test(key)) { const s = h * 0.5; view = `${wd[1] - s / 2} ${-h - 10} ${s} ${s}`; }
       else { const s = Math.max(width, height); view = `${wd[1] - s / 2} ${top - (s - height) / 2} ${s} ${s}`; }
     }
-    return `<svg class="portrait-svg" viewBox="${view}" role="img" aria-label="${(opts.alt || '').replace(/"/g, '&quot;')}"><g class="actor ${opts.act || (flying ? 'fly' : 'idle')}"><g class="pose">${actor(key)}</g></g></svg>`;
+    return `<svg class="portrait-svg" viewBox="${view}" ${opts.alt ? 'role="img"' : 'aria-hidden="true"'} aria-label="${(opts.alt || '').replace(/"/g, '&quot;')}"><g class="actor ${opts.act || (flying ? 'fly' : 'idle')}"><g class="pose">${actor(key)}</g></g></svg>`;
   }
 
   // Round avatar with an ornament ring (the assistant's face, the quiz host): head and shoulders, still animated.
@@ -1613,7 +1613,7 @@
     const sc = opts.scale || 0.78, ty = 8 - b.hy * sc;
     let ring = '';
     for (let i = 0; i < 12; i++) ring += `<g transform="rotate(${i * 30}) translate(0 -55)"><path d="M0 3 V0 M0 0 C0 -3.5 -4.5 -3.5 -4.5 -0.5 C-4.5 1.8 -1.6 1.8 -1.6 0.2 M0 0 C0 -3.5 4.5 -3.5 4.5 -0.5 C4.5 1.8 1.6 1.8 1.6 0.2" fill="none" stroke="#B07E18" stroke-width="1.2" stroke-linecap="round"/></g>`;
-    return `<svg class="avatar-svg" viewBox="-60 -60 120 120" role="img" aria-label="${(opts.alt || '').replace(/"/g, '&quot;')}">` +
+    return `<svg class="avatar-svg" viewBox="-60 -60 120 120" ${opts.alt ? 'role="img"' : 'aria-hidden="true"'} aria-label="${(opts.alt || '').replace(/"/g, '&quot;')}">` +
       `<defs><radialGradient id="${id}bg" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#FFF8E6"/><stop offset=".7" stop-color="#F6E3B4"/><stop offset="1" stop-color="#E9C77A"/></radialGradient><clipPath id="${id}c"><circle r="49"/></clipPath></defs>` +
       `<circle r="59" fill="url(#ea-gold)"/><circle r="58" fill="#FFF6DD"/>${ring}<circle r="49.5" fill="url(#${id}bg)" stroke="#B07E18" stroke-width="1.4"/>` +
       `<g clip-path="url(#${id}c)"><g class="actor ${opts.act || 'idle'}" transform="translate(0 ${n1(ty)}) scale(${sc})"><g class="pose">${actor(key)}</g></g></g>` +
@@ -1661,7 +1661,7 @@
     for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; ring += star(n1(Math.cos(a) * 92), n1(Math.sin(a) * 74 - 10), k % 2 ? 4.5 : 6.5, k % 3 ? '#FFE9A6' : '#9FF3E6'); }
     let horns = '';
     for (let k = -3; k <= 3; k++) horns += horn(k * 15, 34 - Math.abs(k) * 1.8, 1);
-    const svg = `<svg class="qs${opts.state ? ' is-' + opts.state : ''}" viewBox="-115 -140 230 222" role="img" aria-label="${(opts.alt || 'Қиялшам').replace(/"/g, '&quot;')}">` +
+    const svg = `<svg class="qs${opts.state ? ' is-' + opts.state : ''}" viewBox="-115 -140 230 222" ${opts.alt ? 'role="img"' : 'aria-hidden="true"'} aria-label="${(opts.alt || 'Қиялшам').replace(/"/g, '&quot;')}">` +
       `<defs><radialGradient id="${id}gl"><stop offset="0" stop-color="#FFE9A6" stop-opacity=".9"/><stop offset=".45" stop-color="#FFD36B" stop-opacity=".35"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient>` +
       `<radialGradient id="${id}au" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FFF6CC"/><stop offset=".35" stop-color="#F7CF5A"/><stop offset=".75" stop-color="#D9971E"/><stop offset="1" stop-color="#99600C"/></radialGradient>` +
       `<linearGradient id="${id}fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFB13B"/><stop offset=".55" stop-color="#FFE07A"/><stop offset="1" stop-color="#7FF0E0"/></linearGradient>` +

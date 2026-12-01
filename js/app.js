@@ -18,7 +18,15 @@
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const store = {
     get(k, d) { try { const v = localStorage.getItem('ertegi:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('ertegi:' + k, JSON.stringify(v)); } catch (e) { /* private mode: keep working without saving */ } },
+    set(k, v) {
+      try { localStorage.setItem('ertegi:' + k, JSON.stringify(v)); return true; }
+      catch (e) {
+        let notice = $('#save-error');
+        if (!notice) { notice = document.createElement('p'); notice.id = 'save-error'; notice.setAttribute('role', 'alert'); document.body.appendChild(notice); }
+        notice.textContent = 'Браузер сақтай алмады. Жұмысыңды «Жобаны сақтау» арқылы файлға жүктеп ал.';
+        return false;
+      }
+    },
   };
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const linesOf = (sc) => sc.lines || (sc.text ? [{ t: sc.text }] : []);
@@ -94,13 +102,19 @@
     if (!taleId) { if (!SOUND.sayDraft(text, role, done)) setTimeout(done, readTime(text)); return; }
     SOUND.hasRecording(taleId).then((yes) => {
       if (tk !== lineToken) return;
-      if (yes) SOUND.play(`audio/${taleId}/${String(n).padStart(2, '0')}.mp3`, done, tts); else tts();
+      const recording = window.VOICE_CLIPS?.clips?.[role + '|' + text];
+      if (yes && recording) SOUND.play(recording, done, tts); else tts();
     });
   }
   function stopLines() { lineToken++; SOUND.stopVoice(); }
 
   /* ---------- points ---------- */
-  function award(n) { store.set('points', store.get('points', 0) + n); }
+  function award(n, key) {
+    const earned = store.get('earned', []);
+    if (!key || earned.includes(key)) return;
+    store.set('earned', earned.concat(key));
+    store.set('points', store.get('points', 0) + n);
+  }
 
   /* ---------- shared bits ---------- */
   const FLYING = /^(qarlygash|dauit|torgai|uirek|qarga|masa|samuryq|qaz-ush)/;
@@ -241,6 +255,7 @@
 
     renderScene(i, animate) {
       const sc = Object.assign({ grade: this.opts.grade, tale: this.opts.taleId }, this.scenes[i]);
+      sc.alt = linesOf(sc).map(l => l.t).join(' ');
       this.anims.forEach((a) => a.cancel()); this.anims = [];
       const draw = () => {
         this.stage.innerHTML = ART.scene(sc);
@@ -416,7 +431,7 @@
       if (!this.subs.textContent && this.i >= 0) this.runLine(); // paused before the first line showed: still show it
     }
     resume() { this.setPlaying(true); this.cards.innerHTML = ''; this.anims.forEach((a) => a.play()); this.runLine(); }
-    end() { this.token++; clearTimeout(this.timer); stopLines(); this.setPlaying(false); this.ended = true; this.endCard(); SOUND.sfx('win'); award(5); }
+    end() { this.token++; clearTimeout(this.timer); stopLines(); this.setPlaying(false); this.ended = true; this.endCard(); SOUND.sfx('win'); award(5, this.opts.taleId && "film:" + this.opts.taleId); }
     destroy() { this.token++; clearTimeout(this.timer); cancelAnimationFrame(this.lipRaf); stopLines(); SOUND.stopMusic(); this.anims.forEach((a) => a.cancel()); }
   }
 
@@ -457,7 +472,9 @@
   function openCharDialog(id) {
     const c = CHARS[id]; if (!c) return;
     if (current && current.pause) current.pause();
-    const t = tale(c.tale);
+    const contextId = location.hash.split('/')[1] === 'ertegi' ? location.hash.split('/')[2] : null;
+    const context = tale(contextId);
+    const t = context?.chars?.includes(id) ? context : tale(c.tale);
     const dlg = $('#dlg');
     const facts = [['Рөлі', c.role], ['Мінезі', (c.traits || []).join(', ')], ['Қабілеті', (c.abilities || []).join(', ')], ['Өмірбаяны', c.bio]].filter((f) => f[1]);
     dlg.innerHTML = `<div class="dlg-card char-dlg" style="--c:${t ? t.color : '#0E8A65'}">
@@ -493,7 +510,7 @@
     $$('a', dlg).forEach((a) => a.addEventListener('click', () => dlg.close()));
     dlg.showModal();
     setTimeout(() => { if (dlg.open && box.isConnected) talk(box, c.intro, c.voice); }, 260);
-    award(1);
+    award(1, "character:" + id);
   }
 
   function charCard(id, opts) {
@@ -502,7 +519,7 @@
       <span class="char-pic thumb">${ART.portrait(c.art, { alt: '' })}</span>
       <span class="char-name">${esc(c.name)}</span>
       ${opts && opts.showTale ? `<span class="char-tale">${esc(t.title)}</span>` : ''}
-      <span class="char-hint">${I.sound} Сөйлесу</span></button>`;
+      <span class="char-hint">${I.sound} ${c.qa?.length ? 'Сұрақ қою' : 'Танысу'}</span></button>`;
   }
   function bindCharCards(root) {
     root.addEventListener('click', (e) => { const b = e.target.closest('[data-char]'); if (b) openCharDialog(b.dataset.char); });
@@ -574,7 +591,7 @@
           <div class="hero-in" id="hero-in">
             <p class="eyebrow">[ Қазақ халық ертегілері ]</p>
             <h1 id="hero-title" class="h-display">Ертегі әлеміне<br><em>қош келдің.</em></h1>
-            <div class="row" style="margin-top:28px"><a class="pill pill-lg" href="#/ertegiler">Саяхатты бастау<span class="orb">${I.arrow}</span></a><a class="btn btn-ghost" href="#/ertegi/kendebai">${I.play} Мультфильм көру</a></div>
+            <div class="row" style="margin-top:28px"><a class="pill pill-lg" href="#/ertegiler">Ертегі таңдау<span class="orb">${I.arrow}</span></a><a class="btn btn-ghost" href="#/ertegi/kendebai">${I.play} Мультфильм көру</a></div>
           </div>
           <div class="hero-side hero-in" id="hero-side">
             <p>Ертегіні мультфильмнен көр, қазақша дауыспен тыңда, кейіпкерлермен сөйлес — сосын өз ертегіңді жаса.</p>
@@ -685,7 +702,8 @@
     const reveal = () => { $$('.hero-in', main).forEach((e) => e.classList.add('shown')); head.classList.remove('hide-in'); head.classList.add('show-in'); };
     const color = (THEMES[store.get('theme', 'emerald')] || THEMES.emerald).color;
     let fieldReady = false;
-    import('./home3d.js').then((m) => {
+    if (reduceMotion) { fieldReady = true; holder.remove(); }
+    else import('./home3d.js').then((m) => {
       if (!home || home.holder !== holder) return;
       home.field = m.createField(holder, $('canvas', holder), control, mousePos, color, () => { fieldReady = true; });
     }).catch(() => { fieldReady = true; holder.remove(); }); // no WebGL / offline: the page still works without the 3D field
@@ -739,7 +757,7 @@
   /* ---------- library ---------- */
   function renderLibrary() {
     setTitle('Ертегілер');
-    const st = { q: '', cat: 'all', age: 'all' };
+    const st = store.get('libraryFilters', { q: '', cat: 'all', age: 'all' });
     const cats = [['all', 'Барлығы']].concat(Object.entries(CATS).filter(([k]) => TALES.some((t) => t.cat === k)));
     const ages = [['all', 'Барлық жас'], ['6–8', '6–8 жас'], ['8–10', '8–10 жас'], ['10–12', '10–12 жас']];
     main.innerHTML = `<section class="wrap section page-enter">
@@ -755,12 +773,16 @@
     </section>`;
     const draw = () => {
       const q = st.q.trim().toLowerCase();
-      const list = TALES.filter((t) => (st.cat === 'all' || t.cat === st.cat) && (st.age === 'all' || t.age === st.age) &&
+      store.set('libraryFilters', st);
+      const list = TALES.filter(ready).filter((t) => (st.cat === 'all' || t.cat === st.cat) && (st.age === 'all' || t.age === st.age) &&
         (!q || t.title.toLowerCase().includes(q) || (t.chars || []).some((c) => CHARS[c].name.toLowerCase().includes(q))));
       $('#grid').innerHTML = list.map(taleCard).join('');
       $('.count', main).textContent = `${list.length} ертегі`;
       $('.empty', main).hidden = list.length > 0;
     };
+    $('#q').value = st.q;
+    $$('[data-cat]', main).forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === st.cat));
+    $$('[data-age]', main).forEach(b => b.setAttribute('aria-pressed', b.dataset.age === st.age));
     $('#q').addEventListener('input', (e) => { st.q = e.target.value; draw(); });
     $$('[data-cat]', main).forEach((b) => b.addEventListener('click', () => { st.cat = b.dataset.cat; $$('[data-cat]', main).forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); }));
     $$('[data-age]', main).forEach((b) => b.addEventListener('click', () => { st.age = b.dataset.age; $$('[data-age]', main).forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); }));
@@ -812,8 +834,18 @@
     bindCharCards($('.cast-row', main));
     const panel = $('#panel');
     if (tab === 'multfilm') {
-      panel.innerHTML = `<div id="player"></div><div class="strip"><h2 class="h3">Кейіпкерлер</h2><p class="muted">Кейіпкерді бас — ол өзін таныстырып, сұрағыңа жауап береді.</p><div class="chars-row">${t.chars.map((c) => charCard(c)).join('')}</div></div>`;
+      panel.innerHTML = `<div id="player"></div><button class="btn btn-primary scene-to-studio" type="button">Осы көріністі шеберханада бейнелеу</button><div class="strip"><h2 class="h3">Кейіпкерлер</h2><p class="muted">Кейіпкерді бас — ол өзін таныстырып, сұрағыңа жауап береді.</p><div class="chars-row">${t.chars.map((c) => charCard(c)).join('')}</div></div>`;
       current = new Player($('#player'), t.scenes, { title: t.title, kind: t.kind, taleId: t.id, mood: t.mood, grade: t.grade, minutes: t.minutes, quiz: `#/test/${t.id}`, onChars: () => { location.hash = `#/ertegi/${t.id}/keyipkerler`; } });
+      $('.scene-to-studio').addEventListener('click', () => {
+        const scene = t.scenes[Math.max(0, current.i)];
+        const existing = store.get('builder', null);
+        if (existing && !confirm('Осы көріністен жаңа жоба бастаймыз ба? Қазіргі жоба қалпына келтіру үшін сақталады.')) return;
+        if (existing && !store.set('builderConflicts', store.get('builderConflicts', []).concat(existing))) return;
+        const actors = (scene.actors || []).filter(a => PICK.actors.some(p => p.k === a.a)).slice(0, 5).map(a => ({ a: a.a, x: a.x || 800, y: a.y || 800, f: !!a.f, act: 'idle' }));
+        const bg = PICK.bgs.find(b => b.k === scene.bg) || PICK.bgs[0];
+        const project = { title: t.title, frames: [{ bg: bg.k, tod: bg.tod, actors, text: '' }], cur: 0, sourceTale: t.id };
+        if (store.set('builder', project)) location.hash = '#/qurastyr';
+      });
       bindCharCards($('.strip', panel));
     }
     if (tab === 'audio') audioTab(t, panel);
@@ -822,7 +854,7 @@
         <button class="world-pic thumb" data-char="${cid}" aria-label="${esc(c.name)}: сөйлесу">${ART.portrait(c.art, { alt: '' })}</button>
         <div><h3>${esc(c.name)}</h3>${c.role ? `<p class="role">${esc(c.role)}</p>` : ''}<p>${esc(c.desc)}</p>
         ${(c.traits || []).length ? `<div class="traits">${c.traits.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}${(c.abilities || []).map((x) => `<span class="tag gold">${esc(x)}</span>`).join('')}</div>` : ''}
-        <button class="btn btn-primary btn-sm" data-char="${cid}">${I.sound} Танысу және сөйлесу</button></div></article>`; }).join('')}</div>`;
+        <button class="btn btn-primary btn-sm" data-char="${cid}">${I.sound} Танысу</button></div></article>`; }).join('')}</div>`;
       bindCharCards(panel);
     }
     if (tab === 'matin') textTab(t, panel);
@@ -847,7 +879,7 @@
       speakLine(t.id, i + 1, lines[i].t, lines[i].role, () => {
         if (tk !== token || !playing) return;
         i++;
-        if (i >= lines.length) { playing = false; i = 0; mark(); SOUND.stopMusic(); award(3); return; }
+        if (i >= lines.length) { playing = false; i = 0; mark(); SOUND.stopMusic(); award(3, "audio:" + t.id); return; }
         setTimeout(() => { if (tk === token && playing) step(); }, 350);
       });
     };
@@ -872,12 +904,13 @@
     const sizes = ['17px', '20px', '23px'];
     const lines = flatLines(t);
     panel.innerHTML = `<article class="reader">
-      <div class="reader-tools"><button class="btn btn-primary btn-sm r-listen">${I.ear} <span>Тыңдай отырып оқу</span></button><span class="muted small">Түсініксіз сөзді екі рет бас — Қиялшам түсіндіреді.</span><span class="muted small">Әріп өлшемі:</span><button class="chip chip-sm" data-fs="-1" aria-label="Әріпті кішірейту">А−</button><button class="chip chip-sm" data-fs="1" aria-label="Әріпті үлкейту">А+</button></div>
-      <div class="reader-text">${lines.map((l, i) => `<p${l.who ? ' class="say"' : ''}><span class="p-num" aria-hidden="true">${i + 1}</span>${l.who ? `<span class="who">${esc(l.who)}:</span> — ` : ''}${esc(l.t)}</p>`).join('')}</div>
+      <div class="reader-tools"><button class="btn btn-primary btn-sm r-listen">${I.ear} <span>Тыңдай отырып оқу</span></button><span class="muted small">Сөздік батырмасынан сөздің мағынасын біл.</span><span class="muted small">Әріп өлшемі:</span><button class="chip chip-sm" data-fs="-1" aria-label="Әріпті кішірейту">А−</button><button class="chip chip-sm" data-fs="1" aria-label="Әріпті үлкейту">А+</button></div>
+      <h2 class="print-title">${esc(t.title)}</h2><details class="reader-glossary"><summary>Сөздік</summary><div class="chips">${Object.entries(DATA.WORDS).map(([word, meaning]) => `<button class="chip" data-word="${esc(word)}">${esc(word)}</button>`).join('')}</div><p id="word-meaning" role="status"></p></details><div class="reader-text">${lines.map((l, i) => `<p${l.who ? ' class="say"' : ''}><span class="p-num" aria-hidden="true">${i + 1}</span>${l.who ? `<span class="who">${esc(l.who)}:</span> — ` : ''}${esc(l.t)}</p>`).join('')}</div>
       <aside class="moral"><b>Ертегінің түйіні:</b> ${esc(t.moral)}</aside>
-      ${sourceNote(t)}
+      ${sourceNote(t)}<p class="voice-note">Дыбыс мәтінге сәйкес жазбадан оқылады. Жаңарған жолдарға құрылғының қазақша дауысы қолданылады.</p>
       <div class="row"><a class="btn btn-gold" href="#/test/${t.id}">${I.star} Айарумен тексер</a><a class="btn btn-ghost" href="#/qurastyr">${I.spark} Өз ертегіңді жаса</a></div>
     </article>`;
+    $$('[data-word]', panel).forEach(b => b.addEventListener('click', () => { $('#word-meaning').textContent = b.dataset.word + ' — ' + DATA.WORDS[b.dataset.word]; }));
     const txt = $('.reader-text', panel), els = $$('p', txt);
     const apply = () => { txt.style.fontSize = sizes[size]; store.set('fontSize', size); };
     $$('[data-fs]', panel).forEach((b) => b.addEventListener('click', () => { size = Math.max(0, Math.min(2, size + (+b.dataset.fs))); apply(); }));
@@ -904,7 +937,7 @@
       </div></div>`;
     const els = $$('.a-lines button', panel), bar = $('.a-bar span', panel), btn = $('.a-play', panel);
     SOUND.hasRecording(t.id).then((rec) => {
-      $('.a-mode', panel).textContent = rec ? 'Ертегіні қазақша дауыс оқиды: диктор, батыр, бала мен қыз — әрқайсысы өз үнімен. Бір жолды бассаң, сол жерден оқиды.'
+      $('.a-mode', panel).textContent = rec ? 'Диктор жазбасы бар. Жаңарған жолдар құрылғының қазақша дауысымен оқылады. Бір жолды бассаң, сол жерден басталады.'
         : SOUND.hasTTS() ? 'Бұл ертегіні шолғыштың қазақша дауысы оқиды. Тыңдау үшін бір жолды таңда.'
           : 'Қазақша дауыс табылмады: оқылып жатқан жол түспен белгіленеді — бірге оқиық!';
     });
@@ -920,7 +953,7 @@
     setTitle('Кейіпкерлер әлемі');
     const tales = TALES.filter((t) => ready(t) && t.chars);
     main.innerHTML = `<section class="wrap section page-enter">
-      <div class="sec-head with-art"><div class="head-text"><p class="label">[ Кейіпкерлер әлемі ]</p><h1>Ертегі кейіпкерлері</h1><p class="lead">Кейіпкерді бас — ол сөйлеп, өзін таныстырады. Сосын оған сұрақ қойып, шағын әңгіме құр.</p></div>${headArt('chars')}</div>
+      <div class="sec-head with-art"><div class="head-text"><p class="label">[ Кейіпкерлер әлемі ]</p><h1>Ертегі кейіпкерлері</h1><p class="lead">Кейіпкердің тарихын біл. «Сұрақ қою» белгісі бар кейіпкермен сөйлес.</p></div>${headArt('chars')}</div>
       <div class="chips" role="group" aria-label="Ертегі бойынша"><button class="chip" data-f="all" aria-pressed="true">Барлығы</button>
         ${tales.map((t) => `<button class="chip chip-sm" data-f="${t.id}" aria-pressed="false">${esc(t.title)}</button>`).join('')}</div>
       <div class="chars-grid" id="cg"></div></section>`;
@@ -938,7 +971,11 @@
       const who = l.who != null ? sc.actors[l.who] : null;
       if (who && who.n && l.t.split(' ').length >= 4 && l.t.split(' ').length <= 12 && !quotes.some((q) => q.t === l.t)) quotes.push({ t: l.t, m: `${who.n} — «${t.title}» ертегісінен.`, tale: t.id, role: who.v, kind: 'Кейіпкер сөзі' });
     })));
-    const ITEMS = PROVERBS.map((p) => Object.assign({ kind: 'Мақал' }, p)).concat(quotes.slice(0, 8));
+    const balanced = [];
+    for (let round = 0; balanced.length < 8 && round < quotes.length; round++) {
+      PRIORITY.forEach(id => { const q = quotes.filter(q => q.tale === id)[round]; if (q && balanced.length < 8) balanced.push(q); });
+    }
+    const ITEMS = PROVERBS.map((p) => Object.assign({ kind: 'Мақал' }, p)).concat(balanced);
     const learned = new Set(store.get('learned2', []));
     let cur = 0, mode = 'read', hidden = [], built = [], order = null;
     main.innerHTML = `<section class="wrap section page-enter">
@@ -984,7 +1021,7 @@
         $$('.word-btn', box).forEach((b) => b.addEventListener('click', () => { built.push(+b.dataset.w); drawMode(); }));
         $('.m-reset', box).addEventListener('click', () => { reset('build'); drawMode(); });
         const n = $('.m-next', box); if (n) n.addEventListener('click', () => { cur++; reset('read'); drawList(); drawMode(); });
-        if (ok && !learned.has(p.t)) { learned.add(p.t); store.set('learned2', Array.from(learned)); SOUND.sfx('win'); award(5); drawList(); }
+        if (ok && !learned.has(p.t)) { learned.add(p.t); store.set('learned2', Array.from(learned)); SOUND.sfx('win'); award(5, "memorize:" + p.t); drawList(); }
       }
     };
     $('#ml').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; cur = +b.dataset.p; reset('read'); drawList(); drawMode(); });
@@ -1019,6 +1056,12 @@
         <select id="qlvl" class="field"><option value="0">Барлық деңгей</option><option value="1">Оңай</option><option value="2">Орташа</option><option value="3">Қиын</option></select>
         <div class="row" style="margin-top:18px"><button class="btn btn-primary btn-big q-start">${I.play} Бастау</button><span class="tag gold">${I.star} Ұпайың: ${points()}</span></div>
         ${SOUND.hasTTS() ? '' : `<p class="voice-note small">${esc(NO_VOICE)}</p>`}</div>`;
+      const levels = () => {
+        const available = pool.filter(q => $('#qsel').value === 'all' || q.tale.id === $('#qsel').value);
+        $$('#qlvl option').forEach(o => { o.disabled = +o.value !== 0 && !available.some(q => (q.lvl || 1) === +o.value); });
+        if ($('#qlvl').selectedOptions[0].disabled) $('#qlvl').value = '0';
+      };
+      $('#qsel').addEventListener('change', levels); levels();
       $('.q-start', qm).addEventListener('click', () => { sel = $('#qsel').value; quizRun(+$('#qlvl').value); });
       const tn = tale(sel) ? `«${tale(sel).title}» ертегісі бойынша` : 'ертегілер бойынша';
       speak(`Сәлем, балалар! Мен — Айарумын. Бүгін ${tn} біліміңді тексеріп көрейік! Дайынсыңдар ма?`);
@@ -1027,7 +1070,7 @@
     function quizRun(lvl) {
       let src = sel === 'all' ? pool : pool.filter((q) => q.tale.id === sel);
       if (lvl) src = src.filter((q) => (q.lvl || 1) === lvl);
-      if (!src.length) src = sel === 'all' ? pool : pool.filter((q) => q.tale.id === sel);
+      if (!src.length) { start(); return; }
       const qs = shuffle(src).slice(0, 10).map((q) => Object.assign({}, q, { opts: shuffle(q.a.map((txt, k) => ({ txt, ok: k === 0 }))) }));
       let n = 0, score = 0;
       const ask = () => {
@@ -1048,7 +1091,7 @@
           const o = q.opts[+b.dataset.k], right = q.opts.find((x) => x.ok), fb = $('.q-fb', qm);
           $$('.opt', qm).forEach((x) => { x.disabled = true; if (q.opts[+x.dataset.k].ok) x.classList.add('right'); });
           if (o.ok) {
-            score++; award(10); fb.classList.add('ok');
+            score++; award(10, "quiz:" + q.tale.id + ":" + q.q); fb.classList.add('ok');
             fb.innerHTML = `${I.check} Дұрыс! ${esc(q.why || '')}`;
             speak(shuffle(['Жарайсың! Дұп-дұрыс!', 'Керемет! Сен нағыз білгірсің!', 'Бәрекелді! Тамаша жауап!'])[0]); SOUND.sfx('win'); burst(b);
           } else {
@@ -1092,7 +1135,7 @@
           $('#osel').addEventListener('change', (e) => { t = tale(e.target.value); draw(); });
           $$('[data-o]', qm).forEach((b) => b.addEventListener('click', () => { picked.push(items.find((p) => p.i === +b.dataset.o)); render(); }));
           $('.o-reset', qm).addEventListener('click', draw);
-          if (done) { if (ok) { award(15); SOUND.sfx('win'); speak('Керемет! Оқиғаларды дұп-дұрыс ретке қойдың!'); } else { SOUND.sfx('lose'); speak('Сәл шатасты. Тағы бір байқап көрейік!'); } }
+          if (done) { if (ok) { award(15, "order:" + t.id); SOUND.sfx('win'); speak('Керемет! Оқиғаларды дұп-дұрыс ретке қойдың!'); } else { SOUND.sfx('lose'); speak('Сәл шатасты. Тағы бір байқап көрейік!'); } }
         };
         render();
         speak(`«${t.title}» ертегісінің оқиғаларын ретімен қой!`);
@@ -1119,7 +1162,7 @@
           const ok = b.dataset.c === id, t = tale(c.tale);
           $$('[data-c]', qm).forEach((x) => { x.disabled = true; if (x.dataset.c === id) x.classList.add('right'); });
           $('.q-fb', qm).innerHTML = `${ok ? I.check + ' Дұрыс! ' : ''}Бұл — <b>${esc(c.name)}</b>${t ? `, «${esc(t.title)}» ертегісінен` : ''}.`;
-          if (ok) { score++; award(5); SOUND.sfx('win'); speak(`Дұрыс! Бұл — ${c.name}.`, ['Дұрыс!', `Бұл — ${c.name}.`]); burst(b); } else { b.classList.add('wrong'); SOUND.sfx('lose'); speak(`Бұл — ${c.name}.`); }
+          if (ok) { score++; award(5, "guess:" + id); SOUND.sfx('win'); speak(`Дұрыс! Бұл — ${c.name}.`, ['Дұрыс!', `Бұл — ${c.name}.`]); burst(b); } else { b.classList.add('wrong'); SOUND.sfx('lose'); speak(`Бұл — ${c.name}.`); }
           const nx = $('.w-next', qm); nx.hidden = false; nx.focus();
           nx.addEventListener('click', () => {
             n++;
@@ -1157,7 +1200,23 @@
     let st = store.get('builder', null) || { title: '', frames: [blank()], cur: 0 };
     if (!st.frames || !st.frames.length) st = { title: '', frames: [blank()], cur: 0 };
     st.cur = Math.min(st.cur || 0, st.frames.length - 1);
-    const save = () => store.set('builder', st);
+    let baseline = JSON.stringify(st);
+    const save = () => {
+      const latest = store.get('builder', null);
+      if (latest && JSON.stringify(latest) !== baseline) {
+        const previous = JSON.parse(baseline);
+        if (st.title === previous.title) st.title = latest.title;
+        if (JSON.stringify(st.frames) === JSON.stringify(previous.frames)) st.frames = latest.frames;
+        else if (JSON.stringify(latest.frames) !== JSON.stringify(previous.frames)) {
+          const backup = store.get('builderConflicts', []);
+          if (!store.set('builderConflicts', backup.concat(latest))) return;
+          $('#b-status').textContent = 'Екі қойындыда кадр өзгерді. Екінші нұсқа «Қалпына келтіру» ішінде сақталды.';
+        }
+      }
+      st.cur = Math.min(st.cur, st.frames.length - 1);
+      if (store.set('builder', st)) baseline = JSON.stringify(st);
+      $('#b-title').value = st.title;
+    };
     main.innerHTML = `<section class="wrap section page-enter">
       <div class="sec-head with-art"><div class="head-text"><p class="label">[ Шығармашылық студия ]</p><h1>Өз ертегіңді жаса</h1><p class="lead">Атау бер, кейіпкер мен ортаны таңда, оқиғаны өз сөзіңмен жаз. Шеберхана кеңес береді — бірақ авторы әрқашан өзің.</p></div>${headArt('studio')}</div>
       <div class="steps" aria-label="Кезеңдер">${['Атауы', 'Кейіпкерлер', 'Орта', 'Оқиға', 'Мәтін', 'Шеберхана кеңесі', 'Сақтау'].map((s, i) => `<span class="step-pill" data-step="${i + 1}">${i + 1} ${s}</span>`).join('')}</div>
@@ -1180,10 +1239,10 @@
             ${`<button class="btn btn-ghost btn-sm qs-btn" type="button" data-qs="${esc('Мәтінімдегі қатені түсіндірші')}"><span class="qs-mini">${ART.qiyalsham({ alt: '' })}</span>Қиялшам: емле мен ой</button>`}
             <button class="btn btn-ghost b-idea">${I.spark} Ой сал</button>
             <button class="btn btn-ghost b-print">${I.print} Басып шығару</button>
-            <button class="btn btn-ghost b-file">${I.save} Файлға сақтау</button>
+            <button class="btn btn-ghost b-file">${I.save} Мәтінді сақтау</button><button class="btn btn-ghost b-export">Жобаны сақтау</button><label class="btn btn-ghost">Жобаны ашу<input id="b-import" type="file" accept=".json,application/json" class="sr"></label><button class="btn btn-ghost b-recover">Қалпына келтіру</button>
             <button class="btn btn-ghost b-new">${I.redo} Жаңа ертегі</button>
           </div>
-          <div class="helper" id="b-helper" hidden></div>
+          <p id="b-status" role="status">Өзгерістер осы браузерде сақталады.</p><div class="helper" id="b-helper" hidden></div>
         </div>
         <div class="b-pick">
           <div class="seg-tabs" role="tablist" aria-label="Суреттер"><button role="tab" data-pt="actors">Кейіпкерлер</button><button role="tab" data-pt="bg">Орта</button></div>
@@ -1205,7 +1264,7 @@
           <button class="icon-btn sm" data-op="flip" aria-label="Бұру">${I.flip}</button>
           <select class="field sm" data-op="act" aria-label="Не істейді?">${ACTS.map(([k, v]) => `<option value="${k}" ${a.act === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
           <button class="icon-btn sm" data-op="del" aria-label="Алып тастау">${I.trash}</button></div>`).join('')
-        : '<p class="muted">Оң жақтан кейіпкер таңдап, кадрға қос (5-ке дейін).</p>';
+        : '<p class="muted">Кейіпкерлер тізімінен таңдап, кадрға қос (5-ке дейін).</p>';
     };
     const drawFrames = () => {
       $('#b-frames').innerHTML = st.frames.map((f, i) => `<li><button class="frame-btn ${i === st.cur ? 'on' : ''}" data-f="${i}" aria-label="${i + 1}-кадр"><span class="frame-thumb thumb">${ART.scene(f, { still: true })}</span><span class="frame-n">${i + 1}</span></button>
@@ -1255,7 +1314,7 @@
       dlg.showModal();
       const scenes = st.frames.map((f) => Object.assign({}, f, { cam: 'push', lines: [{ t: f.text.trim() || '…' }] }));
       current = new Player($('#b-player'), scenes, { title: st.title.trim() || 'Менің ертегім', kind: 'Авторы — сен!', mood: 'warm' });
-      award(10);
+
     });
     // Writing coach: checks only — it never writes the story for the child.
     $('.b-help', main).addEventListener('click', () => {
@@ -1273,7 +1332,7 @@
         st.frames[i].actors.forEach((a) => { const name = label(a.a).toLowerCase(); if (name.length > 2 && !t.toLowerCase().includes(name.slice(0, 4))) tips.push(`${n}-кадрдағы «${label(a.a)}» мәтінде аталмады — ол не істеп жатқанын жаз.`); });
       });
       if (texts[0] && !/ерте|бір күні|бірде|баяғыда/i.test(texts[0])) tips.push('Ертегілер көбіне «Ерте, ерте, ертеде…» не «Бір күні…» деп басталады. Сен де солай бастап көр.');
-      if (st.frames.length < 3) tips.push('Ертегінің басы, ортасы және соңы болсын — кемінде үш кадр жаса.'); else good.push('Басы, ортасы, соңы бар — құрылымы дұрыс!');
+      if (st.frames.length < 3) tips.push('Ертегінің басы, ортасы және соңы болсын — кемінде үш кадр жаса.'); else if (texts.every(Boolean)) good.push('Барлық кадрға мәтін жаздың. Енді оқиғаның басы мен соңын байланыстырып оқы.');
       const h = $('#b-helper'); h.hidden = false;
       h.innerHTML = `<h3>${I.bulb} Шеберхана кеңесі</h3><ul>${good.map((g) => `<li class="ok">${esc(g)}</li>`).join('')}${tips.slice(0, 7).map((t) => `<li>${esc(t)}</li>`).join('') || '<li class="ok">Қате таппадым. Ертегің дайын сияқты — мультфильмін көр!</li>'}</ul><p class="muted small" style="margin-top:10px">Кеңесші тек ұсыныс береді, мәтінді сенің орныңа жазбайды. Ол осы шолғыштың ішінде жұмыс істейді, мәтінің ешқайда жіберілмейді.</p>`;
       steps();
@@ -1296,6 +1355,43 @@
       a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
       a.download = (st.title.trim() || 'ertegi') + '.txt'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    const downloadProject = (value, name) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
+      a.download = name + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $('.b-export').addEventListener('click', () => downloadProject(st, st.title || 'ertegi'));
+    $('.b-recover').addEventListener('click', () => {
+      const backups = store.get('builderConflicts', []);
+      if (!backups.length) { $('#b-status').textContent = 'Қосымша сақталған нұсқа жоқ.'; return; }
+      const dlg = $('#dlg');
+      dlg.innerHTML = `<div class="dlg-card"><button class="icon-btn dlg-x" aria-label="Жабу">${I.x}</button><h2 id="dlg-title">Сақталған нұсқалар</h2><label for="recovery-version">Жүктейтін жобаңды таңда</label><select class="field" id="recovery-version">${backups.map((value, i) => `<option value="${i}">${i + 1}. ${esc(value.title || 'Атаусыз ертегі')} · ${value.frames.length} кадр</option>`).join('')}</select><button class="btn btn-primary" id="recovery-download">Жобаны жүктеу</button><p>Жүктелген файлды «Жобаны ашу» арқылы қайта аша аласың.</p></div>`;
+      dlg.setAttribute('aria-labelledby', 'dlg-title');
+      $('.dlg-x', dlg).addEventListener('click', () => dlg.close());
+      $('#recovery-download').addEventListener('click', () => { const index = +$('#recovery-version').value; downloadProject(backups[index], 'ertegi-' + (index + 1)); });
+      dlg.showModal();
+    });
+    $('#b-import').addEventListener('change', async e => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        if (file.size > 1000000) throw Error();
+        const value = JSON.parse(await file.text());
+        if (typeof value.title !== 'string' || value.title.length > 60 || !Array.isArray(value.frames) || !value.frames.length || value.frames.length > 8) throw Error();
+        const frames = value.frames.map(f => {
+          if (!PICK.bgs.some(b => b.k === f.bg && b.tod === f.tod) || typeof f.text !== 'string' || f.text.length > 280 || !Array.isArray(f.actors) || f.actors.length > 5) throw Error();
+          const actors = f.actors.map(a => {
+            if (!PICK.actors.some(p => p.k === a.a) || !ACTS.some(x => x[0] === a.act) || !Number.isFinite(a.x) || !Number.isFinite(a.y)) throw Error();
+            return { a: a.a, x: Math.max(120, Math.min(1480, a.x)), y: Math.max(100, Math.min(900, a.y)), act: a.act, f: !!a.f };
+          });
+          return { bg: f.bg, tod: f.tod, text: f.text, actors };
+        });
+        if (!confirm('Файлдағы жобаны ашамыз ба? Қазіргі жұмысыңның көшірмесі сақталады.')) return;
+        if (!store.set('builderConflicts', store.get('builderConflicts', []).concat(st))) return;
+        st = { title: value.title, frames, cur: 0 }; all();
+        $('#b-status').textContent = 'Жоба ашылды.';
+      } catch { $('#b-status').textContent = 'Файл ашылмады. Осы шеберханада сақталған JSON жобасын таңда.'; }
+      e.target.value = '';
     });
     pickTab = 'actors';
     all();
@@ -1410,6 +1506,10 @@
     // Answers that need no AI: games, the dictionary and the verified tale cards.
     function answer(raw) {
       const q = norm(raw);
+      const proverb = PROVERBS.find(p => q.includes(norm(p.t)));
+      if (proverb) return { text: proverb.m };
+      const quiz = TALES.flatMap(t => (t.quiz || []).map(item => ({ ...item, tale: t }))).find(item => q.includes(norm(item.q)));
+      if (quiz) return { text: quiz.why || quiz.a[0], links: [{ href: '#/ertegi/' + quiz.tale.id + '/matin', label: 'Мәтіннен оқу' }] };
       if (!q) return { text: 'Сұрағыңды жазшы, досым.' };
       if (riddle) {
         const c = CHARS[riddle]; riddle = null;
@@ -1419,7 +1519,7 @@
       if (pending) {
         const p = pending; pending = null;
         const right = norm(p.a[0]);
-        const ok = q === right || q.includes(right) || right.split(' ').every((w) => w.length < 3 || q.includes(w.slice(0, 5)));
+        const ok = q === right;
         return { text: ok ? `Дұп-дұрыс! Жарайсың! ${p.why || ''}` : `Ештеңе етпейді, досым! Дұрыс жауап: ${p.a[0]}. ${p.why || ''}`, mood: ok ? 'happy' : 'cheer', links: [{ href: `#/ertegi/${p.tale.id}`, label: 'Ертегіні көру' }, { href: `#/test/${p.tale.id}`, label: 'Айарумен ойнау' }] };
       }
       if (/не істейміз|мәзір/.test(q)) return { text: 'Мына істердің бірін таңда, досым:', actions: true };
@@ -1470,6 +1570,7 @@
       if (m) mood(m, 1600);
     }
     function send(v, sitePrompt = false) {
+      current?.pause?.();
       add('me', v); input.value = '';
       stopVoice();
       const typing = document.createElement('div'); typing.className = 'msg bot typing'; typing.setAttribute('aria-label', 'Қиялшам ойланып отыр');
@@ -1502,6 +1603,7 @@
     }
     chipsBox.addEventListener('click', (e) => { const b = e.target.closest('.ai-chip'); if (b) send(b.textContent, true); });
     function open(q) {
+      current?.pause?.();
       panel.classList.remove('is-closing'); panel.hidden = false; fab.setAttribute('aria-expanded', 'true'); document.body.classList.add('ai-open');
       $('.ai-fab-hint').hidden = true;
       drawChips();
@@ -1567,6 +1669,13 @@
     $('#open-drawer').addEventListener('click', open);
     $('#close-drawer').addEventListener('click', close);
     s.addEventListener('click', close);
+    d.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      const nodes = $$('button:not([disabled]), input, select, a[href]', d).filter(n => n.getClientRects().length);
+      const first = nodes[0], last = nodes[nodes.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !d.inert) close(); });
     $('#themes').addEventListener('click', (e) => {
       const b = e.target.closest('[data-theme]'); if (!b) return;
@@ -1598,24 +1707,24 @@
         <figure class="head-art cab-art" aria-hidden="true">${ART.qiyalsham({ alt: '', state: 'happy' })}</figure></div>
       <div class="cab-stats">
         <div class="cab-stat glass"><b>${store.get('points', 0)}</b><span>ұпай</span></div>
-        <div class="cab-stat glass"><b>${seen.length}</b><span>көрген ертегі</span></div>
+        <div class="cab-stat glass"><b>${seen.length}</b><span>ашқан ертегі</span></div>
         <div class="cab-stat glass"><b>${learned}</b><span>жатталған мақал мен сөз</span></div>
         <div class="cab-stat glass"><b>${frames}</b><span>менің ертегімдегі кадр</span></div>
       </div>
       <div class="cab-qs glass">
         <div class="cab-qs-pic" aria-hidden="true">${ART.qiyalsham({ alt: '' })}</div>
-        <div><h2 class="h3">Қиялшамның ұсынысы</h2><p class="muted">Қиялшам сен көрген ертегілерге қарап, жаңасын ұсынады, біліміңді тексереді, ертегіңе ой салады.</p>
+        <div><h2 class="h3">Қиялшамның ұсынысы</h2><p class="muted">Қиялшам сен ашқан ертегілерге қарап, жаңасын ұсынады, біліміңді тексереді, ертегіңе ой салады.</p>
           <div class="row">${qs('Маған ертегі ұсыншы', 'Ертегі ұсыншы', true)}${qs('Маған сұрақ қойшы', 'Білімімді тексерші')}${story && frames ? qs('Ертегіме ой салшы', 'Ертегіме ой сал') : ''}</div></div>
       </div>
-      <h2 class="h3" style="margin-top:36px">Көрген ертегілерім</h2>
+      <h2 class="h3" style="margin-top:36px">Ашқан ертегілерім</h2>
       ${seen.length ? `<div class="tales-grid">${seen.map(taleCard).join('')}</div>` : `<p class="muted">Әзірге бірде-бір ертегі көрмепсің. <a href="#/ertegiler">Ертегілерге</a> кіріп, біреуін таңда!</p>`}
       ${story && (story.title || frames) ? `<h2 class="h3" style="margin-top:36px">Менің ертегім</h2><p><b>${esc(story.title || 'Атаусыз ертегі')}</b> — ${frames} кадр. <a href="#/qurastyr">Жалғастыру</a></p>` : ''}
-      <p class="cab-privacy">${I.check} Ұпай, көрген ертегілер мен ертегің тек осы шолғышта сақталады. <button class="btn btn-ghost btn-sm cab-clear" type="button">${I.trash} Деректерімді өшіру</button></p>
+      <p class="cab-privacy">${I.check} Ұпай, ашқан ертегілер мен ертегің тек осы шолғышта сақталады. <button class="btn btn-ghost btn-sm cab-clear" type="button">${I.trash} Деректерімді өшіру</button></p>
     </section>`;
     $('.cab-clear', main).addEventListener('click', () => {
-      if (!confirm('Ұпайың, көрген ертегілерің, жатталған мақалдарың мен ертегің осы құрылғыдан өшіріледі. Келісесің бе?')) return;
+      if (!confirm('Ұпайың, ашқан ертегілерің, жатталған мақалдарың мен ертегің осы құрылғыдан өшіріледі. Келісесің бе?')) return;
       try { Object.keys(localStorage).filter((k) => k.startsWith('ertegi:')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
-      renderCabinet();
+      location.reload();
     });
   }
 
@@ -1627,6 +1736,7 @@
     h.classList.toggle('deep', scrollY > innerHeight * 3.5); // past the 3D story on the home page
   }
   function route() {
+    const tabNavigation = document.activeElement?.getAttribute('role') === 'tab';
     if (current && current.destroy) current.destroy();
     current = null; stopLines(); SOUND.stopMusic();
     const dlg = $('#dlg'); if (dlg.open) dlg.close();
@@ -1642,7 +1752,8 @@
     $('.menu-btn').setAttribute('aria-expanded', 'false');
     // Switching tabs on a tale page keeps the scroll position; everything else starts at the top.
     if (!(parts[0] === 'ertegi' && parts[2])) window.scrollTo(0, 0);
-    main.focus({ preventScroll: true });
+    const focusTarget = tabNavigation ? $('[role=tab][aria-selected=true]', main) || main : main;
+    focusTarget.focus({ preventScroll: true });
     watchReveals(document);
     onScrollHead();
   }
@@ -1660,6 +1771,20 @@
   });
   $$('[data-about]').forEach((a) => a.addEventListener('click', () => setTimeout(() => { const el = $('#about'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }, 900)));
   $('.skip').addEventListener('click', (e) => { e.preventDefault(); main.focus(); main.scrollIntoView(); });
+  document.addEventListener('keydown', e => {
+    const tab = e.target.closest('[role="tab"]');
+    if (!tab || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    const tabs = $$('[role="tab"]', tab.closest('[role="tablist"]'));
+    let index = tabs.indexOf(tab);
+    if (e.key === 'Home') index = 0;
+    else if (e.key === 'End') index = tabs.length - 1;
+    else index = (index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    e.preventDefault(); tabs[index].focus(); tabs[index].click();
+  });
+  $('.nav').addEventListener('click', e => {
+    if (!e.target.closest('a')) return;
+    document.body.classList.remove('nav-open'); $('.menu-btn').setAttribute('aria-expanded', 'false');
+  });
   addEventListener('hashchange', route);
   route();
 })();

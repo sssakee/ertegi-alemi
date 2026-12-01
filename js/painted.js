@@ -112,7 +112,7 @@
   // Tale cover from the key art, in the same box the vector cover used.
   ART.cover = (taleId) => {
     const t = P[taleId];
-    return t && t.cover ? `<svg class="scene-svg painted-cover" viewBox="0 0 1600 1067" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="assets/${taleId}/${t.cover}" width="1600" height="1067" preserveAspectRatio="xMidYMid slice"/></svg>` : '';
+    return t && t.cover ? `<img class="scene-svg painted-cover" src="assets/${taleId}/${t.cover}" width="1600" height="1067" loading="lazy" decoding="async" alt="">` : '';
   };
 
   // Character portraits (cards, cast chips, talking dialog) from the painted sprites.
@@ -128,7 +128,7 @@
     const animal = WIDE.test(key);
     // Full figure filling the box height; round avatars show the head and shoulders of people.
     const view = opts.face ? (animal ? '-60 -110 120 120' : '-21 -101 42 42') : animal ? '-60 -103 120 104' : '-50 -103 100 104';
-    return `<svg class="portrait-svg painted" viewBox="${view}" role="img" aria-label="${(opts.alt || '').replace(/"/g, '&quot;')}">` +
+    return `<svg class="portrait-svg painted" viewBox="${view}" ${opts.alt ? 'role="img"' : 'aria-hidden="true"'} aria-label="${(opts.alt || '').replace(/"/g, '&quot;')}">` +
       `<g class="actor ${opts.act || 'idle'}"><g class="pose"><g class="spr"><image href="${src}" x="-60" y="-100" width="120" height="100" preserveAspectRatio="xMidYMax meet"/></g></g></g></svg>`;
   };
 })();

@@ -1,0 +1,65 @@
+/* Run against a local preview or the published site. */
+const playwright = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const assert = require('node:assert/strict');
+const base = process.env.SITE_URL || 'http://127.0.0.1:8766/';
+(async () => {
+  const browser = await playwright[process.env.BROWSER || 'chromium'].launch(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {});
+  try {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const go = async (route, selector) => { await page.goto(base + '#/' + route); await page.locator(selector).first().waitFor(); };
+    await go('', '.hero-in.shown');
+    await page.getByRole('link', { name: 'Ертегі таңдау', exact: true }).first().click();
+    await page.locator('#q').waitFor();
+    assert.equal(await page.locator('#grid .tale-card').count(), 20);
+    await page.locator('#q').fill('Кендебай');
+    await page.locator('#grid a').click(); await page.locator('#player').waitFor(); await page.goBack();
+    assert.equal(await page.locator('#q').inputValue(), 'Кендебай');
+    await go('ertegi/bauyrsaq/keyipkerler', '.world-card');
+    await page.locator('[data-char="tulki"]').last().click();
+    assert.match(await page.locator('#dlg .label').first().innerText(), /Бауырсақ/i);
+    await page.keyboard.press('Escape');
+    await go('test/tolagai', '#qlvl');
+    assert.equal(await page.locator('#qlvl option[value="3"]').isDisabled(), true);
+    await go('ertegi/kendebai/matin', '.reader-text');
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await page.locator('.reader-text').isVisible(), true);
+    await page.emulateMedia({ media: 'screen' });
+    await go('zhattayiq', '.m-go');
+    await page.locator('#mm [data-qs]').click();
+    await page.waitForFunction(() => document.querySelector('#ai-log').textContent.includes(DATA.PROVERBS[0].m));
+    await page.locator('#ai-close').click();
+    await go('qurastyr', '#b-title');
+    const second = await context.newPage(); await second.goto(base + '#/qurastyr');
+    await second.locator('#b-title').fill('Екінші қойынды');
+    await page.locator('#b-text').fill('Менің көрінісім.');
+    await second.reload();
+    assert.equal(await second.locator('#b-title').inputValue(), 'Екінші қойынды');
+    assert.equal(await second.locator('#b-text').inputValue(), 'Менің көрінісім.');
+    const download = page.waitForEvent('download'); await page.locator('.b-export').click();
+    const exported = await download;
+    assert.match(exported.suggestedFilename(), /\.json$/);
+    await page.locator('#b-text').fill('Өзгертілген мәтін.');
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#b-import').setInputFiles(await exported.path());
+    await page.waitForFunction(() => document.querySelector('#b-text').value === 'Менің көрінісім.');
+    await second.reload();
+    await second.locator('#b-text').fill('Екінші нұсқа.');
+    await page.locator('#b-text').fill('Бірінші нұсқа.');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('ertegi:builderConflicts')).some(s => s.frames.some(f => f.text === 'Екінші нұсқа.'))), true);
+    await page.locator('.b-add').click(); await page.locator('.b-add').click(); await page.locator('.b-help').click();
+    assert.doesNotMatch(await page.locator('#b-helper').innerText(), /құрылымы дұрыс/);
+    const score = await page.evaluate(() => localStorage.getItem('ertegi:points'));
+    for (let i = 0; i < 2; i++) { await page.locator('.b-play').click(); await page.locator('.dlg-x').click(); }
+    assert.equal(await page.evaluate(() => localStorage.getItem('ertegi:points')), score);
+    await go('kabinet', '.cab-clear'); await page.locator('.ai-fab').click();
+    await page.locator('#ai-input').fill('ТАЗАЛАУ_СЫНАҚ'); await page.locator('#ai-input').press('Enter'); await page.locator('#ai-close').click();
+    page.once('dialog', dialog => dialog.accept()); await page.locator('.cab-clear').click(); await page.waitForLoadState();
+    await page.locator('.ai-fab').click(); assert.doesNotMatch(await page.locator('#ai-log').innerText(), /ТАЗАЛАУ_СЫНАҚ/);
+    await second.close();
+    assert.deepEqual(errors, []);
+    console.log('Негізгі әрекеттер, сақтау, баспа, сұрақтар және тазалау тексерілді.');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

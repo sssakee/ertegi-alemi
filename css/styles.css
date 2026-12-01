@@ -1065,3 +1065,53 @@ dialog::backdrop { background: rgba(8, 20, 16, .55); backdrop-filter: blur(6px);
 .cab-privacy { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
 .cab-privacy .ic { width: 16px; height: 16px; color: var(--emerald); }
 @media (max-width: 760px) { .cab-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cab-qs { grid-template-columns: 1fr; text-align: center; } .cab-qs .row { justify-content: center; } .cab-qs-pic { height: 120px; } }
+
+/* Reading and touch controls. */
+.hsec a, .hsec button { pointer-events: auto; }
+.char-tale, .tag.gold { color: #76520b; }
+.print-title { display: none; }
+#save-error { position: fixed; z-index: 10000; bottom: 12px; left: 12px; max-width: min(580px, calc(100vw - 24px)); padding: 16px; background: #fff4dd; color: #593500; border: 2px solid #9b6500; border-radius: 12px; }
+.segs { overflow-x: auto; }
+.seg { min-width: 28px; flex-shrink: 0; }
+.painted-cover { display: block; width: 100%; height: 100%; object-fit: cover; }
+.reader-glossary { margin: 12px 0; }
+@media (max-width: 760px) {
+  .section { padding-top: 96px; }
+  .sec-head.with-art { display: block; margin-bottom: 18px; }
+  .sec-head .head-art { display: none; }
+  .sec-head .lead { font-size: 16px; }
+  .sec-head h1 { font-size: 30px; }
+  .filters .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; }
+  .filters .chip { flex-shrink: 0; }
+  .tale-hero { display: block; margin-bottom: 16px; }
+  .tale-hero-art { display: none; }
+  .tale-hero .lead, .tale-hero .cast-row, .tale-hero .qs-btn { display: none; }
+  .tale-hero h1 { font-size: 28px; }
+  .tabs { margin-bottom: 16px; }
+  .mem { display: flex; flex-direction: column; }
+  .mem-card { order: 0; width: 100%; }
+  .mem-list { order: 1; width: 100%; }
+  .mem-ata { display: none; }
+  .builder { display: flex; flex-direction: column; }
+  .builder > * { width: 100%; }
+  .b-pick { order: 1; }
+  .b-main { order: 2; }
+  .frames { order: 0; }
+  .frame-list { display: flex; overflow-x: auto; max-height: 110px; }
+  .frame-list li { min-width: 105px; }
+  .pick-grid { max-height: 180px; overflow-y: auto; }
+  .steps, .nav-ai { display: none; }
+  .field3d { opacity: .35; }
+}
+@media print {
+  #main section:not(:has(#print-area)) > #panel { display: block !important; }
+  .reader-tools, .reader-glossary, .reader > .row, .p-num { display: none !important; }
+  .print-title { display: block; }
+  .reader { padding: 0; box-shadow: none; background: white; }
+  .reader-text { font-size: 12pt !important; }
+}
+
+@media (max-width: 760px) {
+  .section > .chips[aria-label="Ертегі бойынша"] { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 10px; }
+  .section > .chips[aria-label="Ертегі бойынша"] .chip { flex-shrink: 0; }
+}
