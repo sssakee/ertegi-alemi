@@ -4,3 +4,7 @@
 .cache/
 .DS_Store
 audit/
+
+.vercel/
+public/
+node_modules/

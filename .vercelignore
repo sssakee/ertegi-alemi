@@ -1,0 +1,14 @@
+.env
+.env.*
+.git
+.claude
+.codex
+.cache
+node_modules
+public
+audit
+server.js
+audio/*.md
+audio/recordings.json
+tools/lines.js
+tools/record.html
