@@ -1219,7 +1219,7 @@
     };
     main.innerHTML = `<section class="wrap section page-enter">
       <div class="sec-head with-art"><div class="head-text"><p class="label">[ Шығармашылық студия ]</p><h1>Өз ертегіңді жаса</h1><p class="lead">Атау бер, кейіпкер мен ортаны таңда, оқиғаны өз сөзіңмен жаз. Шеберхана кеңес береді — бірақ авторы әрқашан өзің.</p></div>${headArt('studio')}</div>
-      <div class="steps" aria-label="Кезеңдер">${['Атауы', 'Кейіпкерлер', 'Орта', 'Оқиға', 'Мәтін', 'Шеберхана кеңесі', 'Сақтау'].map((s, i) => `<span class="step-pill" data-step="${i + 1}">${i + 1} ${s}</span>`).join('')}</div>
+      ${st.sourceTale && tale(st.sourceTale) ? `<p>Көрініс <a href="#/ertegi/${st.sourceTale}/matin">«${esc(tale(st.sourceTale).title)}»</a> ертегісі бойынша құрастырылады.</p>` : ''}<div class="steps" aria-label="Кезеңдер">${['Атауы', 'Кейіпкерлер', 'Орта', 'Оқиға', 'Мәтін', 'Шеберхана кеңесі', 'Сақтау'].map((s, i) => `<span class="step-pill" data-step="${i + 1}">${i + 1} ${s}</span>`).join('')}</div>
       <div class="builder">
         <aside class="frames">
           <label class="field-l" for="b-title">Ертегіңнің атауы</label>
@@ -1388,7 +1388,9 @@
         });
         if (!confirm('Файлдағы жобаны ашамыз ба? Қазіргі жұмысыңның көшірмесі сақталады.')) return;
         if (!store.set('builderConflicts', store.get('builderConflicts', []).concat(st))) return;
-        st = { title: value.title, frames, cur: 0 }; all();
+        st = { title: value.title, frames, cur: 0 };
+        if (tale(value.sourceTale)) st.sourceTale = value.sourceTale;
+        all();
         $('#b-status').textContent = 'Жоба ашылды.';
       } catch { $('#b-status').textContent = 'Файл ашылмады. Осы шеберханада сақталған JSON жобасын таңда.'; }
       e.target.value = '';
