@@ -258,6 +258,7 @@
     sfxEnabled: store('sfx', true),
     voiceEnabled: store('voice', true),
     hasVoice: () => kk.length > 0 || Object.keys(CLIPS).length > 0,
+    hasClip: (text, role) => !!clipFor(text, role),
     hasTTS: (localOnly = false) => kk.some((v) => !localOnly || v.localService),
     sayDraft: (text, role, onend) => Sound.voiceEnabled && tts(text, role, onend, true),
     onVoices: (f) => listeners.add(f),

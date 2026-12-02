@@ -515,14 +515,14 @@
         ${(c.qa || []).length ? `<p class="label" style="margin-top:6px">Кейіпкерге сұрақ қой</p><div class="chips">${c.qa.map((x, i) => `<button class="chip chip-sm" data-qa="${i}">${esc(x.q)}</button>`).join('')}</div>
         <form class="qa-form"><label class="sr" for="qa-in">Сұрағың</label><input id="qa-in" class="field" maxlength="120" autocomplete="off" placeholder="Өз сұрағыңды жаз…"><button class="btn btn-primary" type="submit" aria-label="Сұрау">${I.send}</button></form>` : ''}
         <div class="row"><button class="btn btn-ghost btn-sm say-again">${I.sound} Тағы тыңдау</button>${t ? `<a class="btn btn-ghost btn-sm" href="#/ertegi/${t.id}">${I.film} Ертегісін көру</a>` : ''}${`<button class="btn btn-ghost btn-sm qs-btn" type="button" data-qs="${esc(c.name + ' туралы айтшы. Ол неге осындай?')}"><span class="qs-mini">${ART.qiyalsham({ alt: '' })}</span>Қиялшамнан сұра</button>`}</div>
-        ${SOUND.hasTTS() ? '' : `<p class="voice-note small">${esc(NO_VOICE)}</p>`}
+        ${SOUND.hasClip(c.intro, c.voice) || SOUND.hasTTS() ? '' : `<p class="voice-note small">${esc(NO_VOICE)}</p>`}
       </div></div>`;
     dlg.setAttribute('aria-labelledby', 'dlg-title');
     const box = $('.char-stage', dlg), log = $('.qa-log', dlg);
     const ask = (q, a) => {
       log.insertAdjacentHTML('beforeend', `<div class="speech me">${esc(q)}</div><div class="speech">${esc(a)}</div>`);
       log.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      talk(box, a, c.voice);
+      stopLines(); clearTimeout(box._t); $('.actor', box)?.classList.remove('speaking');
     };
     $('.dlg-x', dlg).addEventListener('click', () => dlg.close());
     $('.say-again', dlg).addEventListener('click', () => talk(box, c.intro, c.voice));
@@ -536,7 +536,7 @@
     });
     $$('a', dlg).forEach((a) => a.addEventListener('click', () => dlg.close()));
     dlg.showModal();
-    setTimeout(() => { if (dlg.open && box.isConnected) talk(box, c.intro, c.voice); }, 260);
+    talk(box, c.intro, c.voice);
     award(1, "character:" + id);
   }
 
@@ -1002,7 +1002,7 @@
     for (let round = 0; balanced.length < 8 && round < quotes.length; round++) {
       PRIORITY.forEach(id => { const q = quotes.filter(q => q.tale === id)[round]; if (q && balanced.length < 8) balanced.push(q); });
     }
-    const ITEMS = PROVERBS.map((p) => Object.assign({ kind: 'Мақал' }, p)).concat(balanced);
+    const ITEMS = PROVERBS.map((p) => Object.assign({ kind: 'Мақал', role: 'narrator' }, p)).concat(balanced);
     const learned = new Set(store.get('learned2', []));
     let cur = 0, mode = 'read', hidden = [], built = [], order = null;
     main.innerHTML = `<section class="wrap section page-enter">

@@ -42,12 +42,12 @@ for (const t of ready) {
   }));
 }
 const NOT_IN_TALE = 'Бұл туралы ертегіде айтылмаған, сондықтан ойдан айтпаймын. Жоғарыдағы сұрақтардың бірін таңдап көр!';
-for (const c of Object.values(D.CHARS)) {
-  add('Кейіпкерлер', c.voice, c.intro, null, c.name);
+for (const [id, c] of Object.entries(D.CHARS)) {
+  add('Кейіпкерлер', c.voice, c.intro, `audio/characters/${id}.mp3`, c.name);
   (c.qa || []).forEach((x) => add('Кейіпкерлер', c.voice, x.a, null, c.name));
   if ((c.qa || []).length) add('Кейіпкерлер', c.voice, NOT_IN_TALE, null, c.name);
 }
-D.PROVERBS.forEach((p) => add('Мақал-мәтелдер', 'old', p.t, null, 'Ертегіші ата'));
+D.PROVERBS.forEach((p, i) => add('Мақал-мәтелдер', 'narrator', p.t, `audio/proverbs/${String(i + 1).padStart(2, '0')}.mp3`, 'Диктор'));
 const tn = (t) => (t ? `«${t.title}» ертегісі бойынша` : 'ертегілер бойынша');
 [null].concat(ready.filter((t) => t.quiz)).forEach((t) => add('Айару', 'girl', `Сәлем, балалар! Мен — Айарумын. Бүгін ${tn(t)} біліміңді тексеріп көрейік! Дайынсыңдар ма?`, null, 'Айару'));
 ['А', 'В', 'С', 'Д', 'Өкінішке қарай, қате. Дұрыс жауап:', 'Дұрыс!', 'Суретке қара. Бұл қай кейіпкер?',

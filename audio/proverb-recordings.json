@@ -1,0 +1,148 @@
+{
+  "provider": "ElevenLabs",
+  "model": "eleven_v3",
+  "voiceId": "vW2g1YB0nJJ3hgE2aLqW",
+  "sourceVoiceId": "cpjzWeXH9Uz1HXhwniuh",
+  "method": "Instant Voice Clone from existing synthetic narration, explicitly requested by the project owner",
+  "sourceFiles": [
+    "audio/kunekei/01.mp3",
+    "audio/kunekei/02.mp3",
+    "audio/kunekei/04.mp3",
+    "audio/kunekei/05.mp3",
+    "audio/kunekei/06.mp3",
+    "audio/kunekei/07.mp3",
+    "audio/kunekei/08.mp3",
+    "audio/kunekei/09.mp3",
+    "audio/kunekei/10.mp3",
+    "audio/kunekei/11.mp3"
+  ],
+  "date": "2026-12-02",
+  "proverbs": [
+    {
+      "text": "Бірлік бар жерде — тірлік бар.",
+      "file": "audio/proverbs/01.mp3",
+      "name": "01",
+      "take": 2,
+      "errors": 0,
+      "heard": "Бірлік бар жерде тірлік бар.",
+      "chars": 24
+    },
+    {
+      "text": "Жақсылыққа жақсылық — әр кісінің ісі, жамандыққа жақсылық — ер кісінің ісі.",
+      "file": "audio/proverbs/02.mp3",
+      "name": "02",
+      "take": 1,
+      "errors": 0,
+      "heard": "Жақсылыққа жақсылық әр кісінің ісі, жамандыққа жақсылық ер кісінің ісі.",
+      "chars": 30
+    },
+    {
+      "text": "Батыр бір өледі, қорқақ мың өледі.",
+      "file": "audio/proverbs/03.mp3",
+      "name": "03",
+      "take": 1,
+      "errors": 0,
+      "heard": "Батыр бір өледі, қорқақ мың өледі.",
+      "chars": 14
+    },
+    {
+      "text": "Ат — ер қанаты.",
+      "file": "audio/proverbs/04.mp3",
+      "name": "04",
+      "take": 1,
+      "errors": 0,
+      "heard": "Ат – ер қанаты.",
+      "chars": 6
+    },
+    {
+      "text": "Өнер алды — қызыл тіл.",
+      "file": "audio/proverbs/05.mp3",
+      "name": "05",
+      "take": 2,
+      "errors": 0,
+      "heard": "Өнер алды – қызыл тіл.",
+      "chars": 18
+    },
+    {
+      "text": "Ай, Аяз, баймын деп аспа, ханмын деп таспа!",
+      "file": "audio/proverbs/06.mp3",
+      "name": "06",
+      "take": 1,
+      "errors": 0,
+      "heard": "Ай, аяз, баймын деп аспа, ханмын деп таспа.",
+      "chars": 17
+    },
+    {
+      "text": "Сабыр түбі — сары алтын.",
+      "file": "audio/proverbs/07.mp3",
+      "name": "07",
+      "take": 1,
+      "errors": 0,
+      "heard": "Сабыр түбі — сары алтын.",
+      "chars": 10
+    },
+    {
+      "text": "Тату үйдің тамағы тәтті.",
+      "file": "audio/proverbs/08.mp3",
+      "name": "08",
+      "take": 1,
+      "errors": 0,
+      "heard": "Тату үйдің тамағы тәтті.",
+      "chars": 10
+    },
+    {
+      "text": "Өтіріктің құйрығы бір-ақ тұтам.",
+      "file": "audio/proverbs/09.mp3",
+      "name": "09",
+      "take": 1,
+      "errors": 0,
+      "heard": "Өтіріктің құйрығы бір-ақ тұтам.",
+      "chars": 12
+    },
+    {
+      "text": "Дос жылатып айтады, дұшпан күлдіріп айтады.",
+      "file": "audio/proverbs/10.mp3",
+      "name": "10",
+      "take": 1,
+      "errors": 0,
+      "heard": "Дос жылатып айтады, дұшпан күлдіріп айтады.",
+      "chars": 17
+    },
+    {
+      "text": "Білімді мыңды жығар, білекті бірді жығар.",
+      "file": "audio/proverbs/11.mp3",
+      "name": "11",
+      "take": 1,
+      "errors": 0,
+      "heard": "Білімді мыңды жығар, білекті бірді жығар.",
+      "chars": 16
+    },
+    {
+      "text": "Көп сөз — көмір, аз сөз — алтын.",
+      "file": "audio/proverbs/12.mp3",
+      "name": "12",
+      "take": 1,
+      "errors": 0,
+      "heard": "Көп сөз — көмір, аз сөз — алтын.",
+      "chars": 13
+    },
+    {
+      "text": "Жақсы сөз — жарым ырыс.",
+      "file": "audio/proverbs/13.mp3",
+      "name": "13",
+      "take": 1,
+      "errors": 0,
+      "heard": "Жақсы сөз — жарым ырыс.",
+      "chars": 9
+    },
+    {
+      "text": "Отан — оттан да ыстық.",
+      "file": "audio/proverbs/14.mp3",
+      "name": "14",
+      "take": 1,
+      "errors": 0,
+      "heard": "Отан оттан да ыстық.",
+      "chars": 9
+    }
+  ]
+}

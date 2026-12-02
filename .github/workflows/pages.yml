@@ -28,6 +28,7 @@ jobs:
           node tests/data.cjs
           CHROME_CHANNEL=chromium node tests/smoke.cjs
           CHROME_CHANNEL=chromium node tests/layout.cjs
+          CHROME_CHANNEL=chromium node tests/audio.cjs
       - name: Сайт файлдарын дайындау
         run: |
           for script in js/*.js server.js; do node --check "$script"; done

@@ -7,7 +7,7 @@ const context = vm.createContext({ window: {} });
 for (const name of ['data', 'data-plus', 'data-new-tales', 'learning', 'voices']) {
   vm.runInContext(fs.readFileSync(path.join(root, 'js', name + '.js'), 'utf8'), context);
 }
-const { TALES, CHARS } = context.window.DATA;
+const { TALES, CHARS, PROVERBS } = context.window.DATA;
 assert.equal(new Set(TALES.map(t => t.id)).size, TALES.length);
 for (const tale of TALES.filter(t => t.scenes)) {
   assert.ok(tale.source?.url, tale.id);
@@ -26,6 +26,16 @@ for (const tale of TALES.filter(t => t.scenes)) {
     assert.ok(question.a.length > 1 && new Set(question.a).size === question.a.length, question.q);
   }
 }
+for (const [id, c] of Object.entries(CHARS)) {
+  assert.equal(context.window.VOICE_CLIPS.clips[c.voice + '|' + c.intro], `audio/characters/${id}.mp3`, id + ' intro');
+}
+for (const [i, p] of PROVERBS.entries()) {
+  assert.equal(context.window.VOICE_CLIPS.clips['narrator|' + p.t], `audio/proverbs/${String(i + 1).padStart(2, '0')}.mp3`, p.t);
+}
+const characterRecordings = JSON.parse(fs.readFileSync(path.join(root, 'audio/character-recordings.json'), 'utf8')).characters;
+assert.equal(characterRecordings.length, Object.keys(CHARS).length);
+assert.equal(new Set(characterRecordings.map(c => c.voiceId)).size, characterRecordings.length);
+for (const c of characterRecordings) assert.equal(c.text, CHARS[c.id].intro, c.id);
 const recordings = JSON.parse(fs.readFileSync(path.join(root, 'audio/recordings.json'), 'utf8'));
 for (const [key, file] of Object.entries(context.window.VOICE_CLIPS.clips)) {
   assert.equal(recordings[file], key, file);
