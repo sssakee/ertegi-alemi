@@ -466,9 +466,9 @@
           text: 'Бір күні ол балапандарына қарай өрмелеп келе жатқан жыланды көреді.' },
         { bg: 'mountains', tod: 'day', cam: 'pan', fx: ['dust'], actors: [{ a: 'qarlygash', x: 300, to: 1200, y: 300, act: 'fly', s: 1.25, emo: 'scared' }],
           text: 'Қарлығаш көмек сұрап, шырылдап ұшады.' },
-        { bg: 'mountains', tod: 'day', cam: 'close', cf: 1, fx: ['dust'], grade: 'epic', actors: [{ a: 'zhylan', x: 640, act: 'shake', y: 830, s: 1.25, emo: 'scared' }, { a: 'dauit', x: 1100, to: 800, y: 560, f: true, act: 'fly', s: 1.25, emo: 'angry' }],
+        { bg: 'mountains', tod: 'day', cam: 'close', cf: 1, fx: ['dust'], grade: 'epic', actors: [{ a: 'zhylan', x: 640, act: 'shake', y: 830, s: 1.25, emo: 'scared' }, { a: 'dauit', x: 1100, to: 780, y: 838, f: true, act: 'walk', s: 0.9, emo: 'angry' }],
           text: 'Қарлығаштың даусын Дәуіт естиді. Ол батыл түрде жыланға шабуыл жасап, оның көзін шұқып, балапандарды құтқарады.' },
-        { bg: 'mountains', tod: 'evening', cam: 'pull', fx: ['sparkles'], grade: 'warm', actors: [{ a: 'qarlygash', x: 300, to: 1100, y: 300, act: 'fly', s: 1.25, emo: 'happy' }, { a: 'dauit', x: 140, to: 940, y: 360, act: 'fly', s: 1.25, emo: 'happy' }],
+        { bg: 'mountains', tod: 'evening', cam: 'pull', fx: ['sparkles'], grade: 'warm', actors: [{ a: 'qarlygash', x: 300, to: 1100, y: 300, act: 'fly', s: 1.25, emo: 'happy' }, { a: 'dauit', x: 280, to: 1080, y: 288, act: 'idle', s: 0.55, emo: 'happy' }],
           text: 'Дәуіттің батылдығына риза болған қарлығаш онымен мәңгілік дос болыпты.' },
       ],
       quiz: [

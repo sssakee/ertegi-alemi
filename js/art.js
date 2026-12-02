@@ -954,6 +954,32 @@
     return G('body', s);
   }
 
+  // Mantis: four walking legs, two folded grasping forelegs, and a triangular head.
+  function mantis() {
+    const green = '#79AA42', light = '#B8D66F', dark = '#527B32';
+    let s = G('mantis-leg', stick('M-29 -46 L-72 -31 L-82 -3 L-88 -1', dark, 3)) +
+      G('mantis-leg', stick('M-2 -58 L-34 -24 L-26 -2 L-19 0', dark, 3));
+    const abdomen = 'M3 -65 C-17 -68 -48 -59 -63 -44 C-52 -29 -17 -28 7 -46 Z';
+    s += Q(abdomen, green) + over(abdomen, 'vol') +
+      thin('M-51 -44 L-46 -35 M-37 -51 L-30 -32 M-23 -56 L-16 -35', dark, 1.3);
+    const wing = 'M5 -63 C-16 -70 -42 -59 -60 -45 C-34 -43 -9 -49 5 -63 Z';
+    s += G('wing mantis-wing', Q(wing, light, 1.8) + thin('M-55 -46 Q-22 -52 1 -62 M-35 -51 l-5 -6 M-20 -55 l-4 -7', dark, 1.1));
+    s += G('mantis-foreleg', stick('M20 -88 L41 -64 L51 -82 L39 -72', dark, 5));
+    const thorax = 'M-5 -55 C1 -71 9 -91 17 -103 L29 -98 C22 -83 18 -66 10 -50 Z';
+    s += Q(thorax, green) + over(thorax, 'vol') + thin('M3 -59 L19 -94', light, 3);
+    s += G('mantis-leg', stick('M-27 -37 L-61 -16 L-66 0 L-74 2', green, 3.5)) +
+      G('mantis-leg', stick('M8 -52 L6 -20 L28 0 L36 1', green, 3.5));
+    s += G('mantis-foreleg', stick('M12 -83 L30 -49 L57 -69 L38 -58', green, 6) +
+      thin('M32 -53 l-2 -6 M39 -58 l-2 -5 M46 -63 l-2 -4', dark, 1.5));
+    let head = thin('M16 -113 Q8 -134 -4 -144 M40 -117 Q54 -138 74 -143', dark, 1.7);
+    const triangle = 'M8 -114 Q24 -121 43 -118 Q48 -111 39 -101 L25 -89 Q15 -95 8 -114 Z';
+    head += Q(triangle, light, 2.2) + over(triangle, 'face') +
+      E(11, -111, 7, 8, '#CDE886', 2) + E(43, -114, 7.5, 8.5, '#CDE886', 2) +
+      eyes(13, 45, -112, 'normal', light, 3.2) + mouth(27, -98, 4.5);
+    s += G('head', head);
+    return G('body mantis', s);
+  }
+
   function mosquito() {
     let s = G('wing', `<ellipse cx="-4" cy="-14" rx="13" ry="6" fill="#DDEBFA" opacity=".85"${ps(1.2)}/><ellipse cx="4" cy="-16" rx="11" ry="5" fill="#DDEBFA" opacity=".85"${ps(1.2)}/>`);
     s += Q('M-20 0 C-20 -6 10 -6 12 0 C10 6 -20 6 -20 0 Z', '#6A584C') + `<circle cx="14" cy="-2" r="5.5" fill="#6A584C"${ps(1.6)}/>` + thin('M19 0 l15 6', PO, 1.6);
@@ -1159,7 +1185,7 @@
     targaq: () => bird({ back: '#9A7A52', belly: '#EFE3C8', head: '#7A6A5A', beakLen: 10 }),
     qarlygash: () => bird({ back: '#22306A', belly: '#FFFFFF', throat: '#D8463E', tail: 'fork' }),
     'qarlygash-butin': () => bird({ back: '#22306A', belly: '#FFFFFF', throat: '#D8463E', tail: 'whole' }),
-    dauit: () => bird({ back: '#2B2B33', belly: '#F4F4F4', cap: '#D8463E', beakLen: 18 }),
+    dauit: mantis,
     torgai: () => bird({ back: '#8A6342', belly: '#E9D9BE', head: '#7A5638' }),
     uirek: () => bird({ back: '#6B8A5A', belly: '#D9CBB0', head: '#2E6B46', beak: '#E8B32B', flatBeak: true }),
     qarga: () => bird({ back: '#2B2B33', belly: '#4A4A55', beakLen: 12 }),
@@ -1193,7 +1219,7 @@
     shalkuiryk: 285, kerqula: 285, tulpar: 285, at: 285, zhylqy: 285, kerbie: 285, tai: 220, qulyn: 165, 'altyn-tai': 200, esek: 250,
     tuie: 300, 'quba-ingen': 300, siyr: 190, eshki: 150, 'altyn-bugy': 175, 'altyn-agash': 230, laq: 130, qoi: 110, toqty: 110, tobet: 130, kushik: 95, qasqyr: 130, tulki: 130, ayu: 175, arystan: 175,
     qoyan: 115, mysyq: 85, 'mysyq-qyiryqsyz': 85, tyshqan: 45, 'tyshqan-zhyl': 56, qaz: 115, qazbai: 150, 'qaz-ush': 70, 'altyn-qaz': 70, targaq: 70, qarlygash: 70, 'qarlygash-butin': 70,
-    dauit: 70, torgai: 70, uirek: 70, qarga: 70, samuryq: 200, tauyq: 90, zhylan: 70, aidahar: 110, masa: 40, bauyrsaq: 80, shalqan: 210, 'shalqan-out': 210,
+    dauit: 146, torgai: 70, uirek: 70, qarga: 70, samuryq: 200, tauyq: 90, zhylan: 70, aidahar: 110, masa: 40, bauyrsaq: 80, shalqan: 210, 'shalqan-out': 210,
     qazan: 70, toqpaq: 100, sandyq: 100, ishik: 130, ton: 130, baiterek: 440, agash: 210, tau: 150, mountain: 130, kebis: 50, egeu: 40, syrga: 50, orme: 50,
   };
 
@@ -1206,7 +1232,8 @@
   setWD('tobet qasqyr tulki', 260, 0); setWD('kushik', 190, 0); setWD('ayu arystan', 300, 16);
   setWD('qoyan', 120, 2); setWD('mysyq mysyq-qyiryqsyz', 110, 8); setWD('tyshqan', 110, -4);
   setWD('qaz', 140, 10); setWD('qazbai', 160, 12); setWD('tauyq', 120, 0); setWD('samuryq', 480, -40);
-  setWD('qarlygash qarlygash-butin dauit torgai uirek qarga qaz-ush altyn-qaz targaq', 190, -8); setWD('masa', 90, 6);
+  setWD('dauit', 190, -6);
+  setWD('qarlygash qarlygash-butin torgai uirek qarga qaz-ush altyn-qaz targaq', 190, -8); setWD('masa', 90, 6);
   setWD('zhylan', 270, -10); setWD('aidahar', 360, -30); setWD('dau', 260, 0);
   setWD('bauyrsaq', 110, 0); setWD('qazan', 150, 0); setWD('toqpaq', 90, 0); setWD('sandyq', 160, 0);
   setWD('ishik ton', 170, 0); setWD('shalqan shalqan-out', 250, 0); setWD('baiterek', 250, 0); setWD('agash', 210, 0);
@@ -1593,7 +1620,7 @@
   function portrait(key, opts) {
     opts = opts || {};
     const h = H[key] || H.default;
-    const flying = /^(qarlygash|dauit|torgai|uirek|qarga|masa|qaz-ush|altyn-qaz|targaq|samuryq)/.test(key);
+    const flying = /^(qarlygash|torgai|uirek|qarga|masa|qaz-ush|altyn-qaz|targaq|samuryq)/.test(key);
     const pad = Math.max(26, h * 0.16), top = flying ? -(h * 0.75) : -(h + pad * 0.62), height = flying ? h * 1.25 : h + pad;
     const wd = WD[key] || [Math.max(220, height * 0.8), 0];
     const width = Math.max(wd[0], height * 0.72);
